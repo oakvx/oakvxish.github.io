@@ -1,7 +1,14 @@
 const {chromium}=require(process.env.TEST_DIR+'/node_modules/playwright');
 const {PNG}=require(process.env.TEST_DIR+'/node_modules/pngjs');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
 (async()=>{
+ const {finishPose}=await import('data:text/javascript;base64,'+fs.readFileSync('facility/finish-effects.js').toString('base64'));
+ assert.equal(finishPose(0).split,0);
+ assert(finishPose(.245).impact>.5,'Missing impact phase');
+ assert.equal(finishPose(.28).split,0,'Split must wait for hit stop');
+ assert(finishPose(.65).split>.8,'Release should accelerate');
+ assert.equal(finishPose(1).split,1);
  const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
   const page=await browser.newPage({viewport:{width:800,height:760},deviceScaleFactor:1});
@@ -33,6 +40,8 @@ const assert=require('node:assert/strict');
   await page.screenshot({path:'/tmp/facility-view3.png',timeout:90000});
   await page.evaluate(()=>scrollTo(0,document.getElementById('new-world').offsetTop));
   await page.waitForFunction(()=>document.body.dataset.portalState==='open',{},{timeout:120000});
+  assert.equal(await page.locator('body').getAttribute('data-portal-phase'),'revealed');
+  assert.equal(await page.locator('#tear-effects').count(),1);
   const pond=page.frameLocator('#portal-water iframe');
   assert.equal(await pond.locator('body').getAttribute('data-pond-rendered'),'true');
   assert.equal(await pond.locator('.muro__titolo').textContent().then(s=>s.trim().startsWith('oakvx.')),true);

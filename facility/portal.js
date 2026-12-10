@@ -1,5 +1,6 @@
 // The former website tears into two actual captured render halves. The lake is the original
 // portfolio engine in a separate document, with its own vendored Three.js version.
+import {createFinishEffects,finishPose} from './finish-effects.js?v=22';
 const CHANNEL='oakvx-portal',clamp=x=>Math.max(0,Math.min(1,x));
 export function createPortal(sourceCanvas){
  const root=document.getElementById('portal'),end=document.getElementById('new-world');
@@ -7,11 +8,13 @@ export function createPortal(sourceCanvas){
  const panes=[document.getElementById('tear-left'),document.getElementById('tear-right')];
  const water=document.getElementById('portal-water'),body=document.body;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const seam=[[.50,0],[.485,.07],[.514,.13],[.493,.19],[.525,.25],[.504,.32],[.476,.38],[.502,.45],[.487,.52],[.518,.57],[.496,.64],[.515,.70],[.481,.77],[.505,.83],[.490,.90],[.52,.96],[.50,1]];
+ const seam=[[.64,0],[.608,.07],[.622,.12],[.571,.21],[.584,.26],[.533,.36],[.547,.40],[.496,.50],[.512,.55],[.465,.64],[.480,.68],[.425,.78],[.440,.82],[.387,.92],[.36,1]];
  const point=([x,y])=>`${x*100}% ${y*100}%`;
  panes[0].style.clipPath='polygon(0 0,'+seam.map(point).join(',')+',0 100%)';
  panes[1].style.clipPath='polygon('+seam[0].map(x=>x*100+'%').join(' ')+',100% 0,100% 100%,'+seam.slice(1).reverse().map(point).join(',')+')';
  let iframe=null,ready=false,failed=false,amount=0,captured=false,active=false,disposed=false,lastScroll=window.scrollY;
+ let lastTick=0,opening=true;
+ const effects=createFinishEffects(document.getElementById('tear-effects'),panes[0],seam);
  const origin=location.origin;
  function post(type,extra={}){iframe?.contentWindow?.postMessage({channel:CHANNEL,type,...extra},origin);}
  function enable(value){if(value===active)return;active=value;post('active',{value});}
@@ -45,10 +48,10 @@ export function createPortal(sourceCanvas){
   }catch(error){failed=true;body.dataset.portalState='fallback';console.warn('Portal capture unavailable',error);return false;}
  }
  function reset(){
-  captured=false;amount=0;enable(false);root.classList.remove('visible');
-  body.classList.remove('portal-open','portal-transition');
+  captured=false;amount=0;lastTick=0;opening=true;effects.clear();enable(false);root.classList.remove('visible');
+  body.classList.remove('portal-open','portal-transition');body.dataset.portalProgress='0';body.dataset.portalPhase='closed';
   if(ready)body.dataset.portalState='closed';
-  for(const p of panes){p.style.transform='';p.style.visibility='';p.width=p.height=1;}
+  for(const p of panes){p.style.transform='';p.style.visibility='';p.style.filter='';p.width=p.height=1;}
  }
  function step(dt,draw){
   if(disposed){draw();return true;}
@@ -59,15 +62,27 @@ export function createPortal(sourceCanvas){
   if(!ready||target<.001&&!captured){draw();return true;}
   if(!captured){draw();if(!capture())return true;root.classList.add('visible');body.classList.add('portal-transition');enable(true);}
   const goal=reduced.matches?(target>=.5?1:0):target;
-  amount=reduced.matches?goal:amount+(goal-amount)*(1-Math.exp(-Math.max(.001,dt)*6.5));
-  if(Math.abs(amount-goal)<.004)amount=goal;
+  const now=performance.now(),elapsed=lastTick?Math.min(.10,(now-lastTick)/1000):Math.max(.001,dt);lastTick=now;
+  const delta=goal-amount;
+  if(Math.abs(delta)>.008)opening=delta>0;
+  // A full swipe plays a ~1.15s directed sequence: anticipation, cut, hit-stop,
+  // then rapid release. Partial scroll positions remain reversible.
+  amount=reduced.matches?goal:amount+Math.sign(delta)*Math.min(Math.abs(delta),elapsed/(opening?1.15:.72));
+  if(Math.abs(amount-goal)<.003)amount=goal;
   if(amount<=.001&&target<=.001){reset();draw();return true;}
-  const t=amount*amount*(3-2*amount);
+  const pose=finishPose(amount),t=reduced.matches?amount:pose.split;
+  const impact=reduced.matches||!opening?0:pose.impact;
+  const shake=impact*Math.sin(amount*96)*.55;
+  const zoom=reduced.matches?1:1+.055*pose.charge+.025*impact;
   for(let i=0;i<2;i++){
    const sign=i===0?-1:1,p=panes[i];
-   p.style.transform=`translate3d(${sign*t*65}vw,${t*t*5}vh,0) rotate(${sign*t*4.5}deg)`;
+   p.style.transform=`translate3d(${sign*t*73+shake}vw,${sign*t*19+t*t*4}vh,0) rotate(${sign*t*11}deg) scale(${zoom})`;
+   p.style.filter=reduced.matches?'none':`brightness(${1-.32*pose.charge+.27*impact}) saturate(${1-.52*pose.charge}) drop-shadow(0 0 ${12+impact*20}px rgba(8,12,9,.65))`;
    p.style.visibility=amount>=.995?'hidden':'visible';
   }
+  if(reduced.matches)effects.clear();else effects.render(amount,pose,opening);
+  body.dataset.portalProgress=amount.toFixed(3);
+  body.dataset.portalPhase=amount>=.995?'revealed':amount<.12?'anticipation':amount<.25?'slash':amount<.30?'impact':'release';
   body.classList.toggle('portal-open',amount>=.995);
   body.dataset.portalState=amount>=.995?'open':'tearing';
   if(Math.abs(y-lastScroll)>1){post('scroll',{px:y-lastScroll});lastScroll=y;}
