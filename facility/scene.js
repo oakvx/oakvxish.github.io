@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js?v=9';
-import {loadPhotographicSky} from './photographic.js?v=9';
-import {createAtmosphere} from './atmosphere.js?v=9';
+import {buildMonument} from './monument.js?v=10';
+import {loadPhotographicSky} from './photographic.js?v=10';
+import {createAtmosphere} from './atmosphere.js?v=10';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -32,7 +32,7 @@ export async function start(){
  const camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,420);
  const monument=await buildMonument(scene,new GLTFLoader());
  const atmosphere=createAtmosphere(scene);
- let photoResources=null;loadPhotographicSky(renderer,scene,atmosphere).then(v=>{photoResources=v;});
+ let photoResources=null;const photoReady=loadPhotographicSky(renderer,scene,atmosphere).then(v=>{photoResources=v;});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'';
  const software=/swiftshader|llvmpipe|software/i.test(gpu);
@@ -50,6 +50,8 @@ export async function start(){
  camera.position.copy(views[0].p);
  const target=views[0].t.clone(),position=new T.Vector3(),look=new T.Vector3();
  camera.lookAt(target);
+ await Promise.allSettled([monument.assetsReady,photoReady]);
+ document.body.dataset.realWindows=String(monument.group.userData.realWindows||0);
  document.body.classList.add('ready');
  const sections=[...document.querySelectorAll('.view')];
  let stops=[],progress=0,desired=0,frame=0,running=true,last=performance.now(),frames=0,total=0;

@@ -1,1 +1,1 @@
-import('./scene.js?v=9').then(m=>m.start()).catch(error=>{console.error(error);document.getElementById('status').textContent='Ambiente 3D non disponibile.';document.body.classList.remove('ready');});
+import('./scene.js?v=10').then(m=>m.start()).catch(error=>{console.error(error);document.getElementById('status').textContent='Ambiente 3D non disponibile.';document.body.classList.remove('ready');});

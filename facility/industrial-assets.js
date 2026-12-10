@@ -1,7 +1,7 @@
 import * as T from 'three';
-export async function loadIndustrialAssets(group,loader){
- const manifests=await fetch('./facility/assets/manifest.json?v=9').then(r=>r.ok?r.json():[]).catch(()=>[]);
- const specs=manifests.filter(a=>a.scene==='exterior');
+export async function loadIndustrialAssets(group,loader,monument){
+ const manifests=await fetch('./facility/assets/manifest.json?v=10').then(r=>r.ok?r.json():[]).catch(()=>[]);
+ const specs=manifests.filter(a=>a.scene==='exterior'&&a.id!=='apartmentfacade');
  const jobs=specs.map(async spec=>{
    try{
     // Do not fetch a guessed URL: the vendoring workflow updates the manifest.
@@ -19,38 +19,73 @@ export async function loadIndustrialAssets(group,loader){
       const scale=1.5/Math.max(size.x,size.z);
       for(const [x,z,a] of [[-8,28,.02],[-6.3,28,-.04],[7,28,.1],[8.7,28,-.14],[-16,44,1.25],[16,47,-1.15],[-12,23,.4],[12,23,-.3]])put(x,.04,z,scale,a);
     }
-    if(spec.id==='factoryfacade'||spec.id==='apartmentfacade'){
-      // The library is a laid-out kit, not a single building. Place real individual
-      // facade panels on the existing structural grid, preserving the silhouette.
-      const meshes=[];
-      original.traverse(o=>{if(!o.isMesh)return;const b=new T.Box3().setFromObject(o),s=b.getSize(new T.Vector3());if(s.x>1.3&&s.x<10&&s.y>1.4&&s.y<8&&s.z<Math.min(s.x,s.y)*.65)meshes.push({o,b,s});});
-      const names=v=>v.o.name+' '+(v.o.material?.name||'');
-      const windows=meshes.filter(v=>/window|glass|glaz/i.test(names(v)));
-      const doors=meshes.filter(v=>/door|garage|loading/i.test(names(v)));
-      const catalog=windows.length?windows:meshes.filter(v=>v.s.x/v.s.y>.5&&v.s.x/v.s.y<2.1);
-      const putPanel=(entry,x,y,z,w,h,rotation=0)=>{
-        const {o,b,s}=entry;const c=b.getCenter(new T.Vector3());o.updateMatrixWorld(true);
-        const copy=o.clone();copy.matrixAutoUpdate=false;copy.matrix.copy(o.matrixWorld);
-        copy.castShadow=true;copy.receiveShadow=true;
-        const center=new T.Group();center.position.copy(c).multiplyScalar(-1);center.add(copy);
-        const scale=new T.Group();scale.scale.set(w/s.x,h/s.y,Math.min(1,.8/s.z));scale.add(center);
-        const pivot=new T.Group();pivot.position.set(x,y,z);pivot.rotation.y=rotation;pivot.add(scale);group.add(pivot);
-      };
-      if(spec.id==='factoryfacade'&&catalog.length){
-        for(const side of [-1,1])for(let i=0;i<3;i++)for(let row=0;row<3;row++){
-          const x=side*44+(i-1)*4.4,y=6+row*4;if(side>0&&y>=19)continue;
-          putPanel(catalog[(i+row*3+(side>0?2:0))%catalog.length],x,y,-.55,3.8,3.4);
+    if(spec.id==='factoryfacade'){
+      const names=['window_centered_large_01','window_centered_large_02','window_centered_large_03','window_centered_large_04','window_tall_large_02','window_tall_large_03','window_tall_large_05'];
+      const modules=names.map(name=>original.getObjectByName(name)).filter(Boolean).map(node=>{
+        const bounds=new T.Box3().setFromObject(node),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+        const pieces=[];node.traverse(o=>{if(o.isMesh)pieces.push(o)});
+        return {size,center,pieces,placements:[]};
+      }).filter(v=>v.pieces.length&&v.size.x>.4&&v.size.y>.4);
+      if(!modules.length)throw Error('No matching factory window modules');
+      const dummy=new T.Object3D(),instance=new T.Matrix4(),zero=new T.Matrix4().makeScale(0,0,0);
+      let count=0;
+      // Use the original world-aligned window instance transforms. Leave open
+      // recesses and the missing glass of burned windows exactly where they are.
+      monument.traverse(o=>{
+        if(!o.isInstancedMesh||o.material.name!=='Dirty glass')return;
+        for(let i=0;i<o.count;i++){
+          o.getMatrixAt(i,instance);instance.decompose(dummy.position,dummy.quaternion,dummy.scale);
+          const {x,y,z}=dummy.position;const s=dummy.scale;
+          if(y<16||y>86||s.y<.85)continue;
+          const front=z>4&&z<5.4&&Math.abs(x)<18.5;
+          const side=Math.abs(Math.abs(x)-18.09)<.2&&z>=-19&&z<4;
+          if(!front&&!side)continue;
+          const mod=modules[(i*13+Math.floor(y)*7)%modules.length];
+          const w=front?s.x:s.z;
+          mod.placements.push({x:front?x:x+Math.sign(x)*.06,y,z:front?z+.14:z,w,h:s.y,rot:front?0:Math.sign(x)*Math.PI/2});
+          o.setMatrixAt(i,zero);count++;
         }
-        if(doors.length)for(const side of [-1,1])putPanel(doors[0],side*33,6.8,14.95,4.2,5);
+        o.instanceMatrix.needsUpdate=true;
+      });
+      // Real geometry is instanced by module and primitive, not cloned hundreds of
+      // times, so the high-detail kit doesn't introduce hundreds of draw calls.
+      const shift=new T.Matrix4(),scale=new T.Matrix4(),placement=new T.Matrix4(),result=new T.Matrix4(),quat=new T.Quaternion(),axis=new T.Vector3(0,1,0),pos=new T.Vector3(),unit=new T.Vector3(1,1,1);
+      const mats=new Map();
+      for(const mod of modules){
+        if(!mod.placements.length)continue;
+        shift.makeTranslation(-mod.center.x,-mod.center.y,-mod.center.z);
+        for(const piece of mod.pieces){
+          let material=mats.get(piece.material);
+          if(!material){material=piece.material.clone();if(/glass/i.test(material.name)){material.color.set(0x151d1a);material.transparent=false;material.opacity=1;material.transmission=0;material.roughness=.64;material.metalness=.08;material.depthWrite=true;material.alphaTest=0;}else{material.color.multiplyScalar(.48);material.roughness=.83;}material.needsUpdate=true;mats.set(piece.material,material);}
+          const batch=new T.InstancedMesh(piece.geometry,material,mod.placements.length);
+          for(let i=0;i<mod.placements.length;i++){
+            const p=mod.placements[i];quat.setFromAxisAngle(axis,p.rot);pos.set(p.x,p.y,p.z);
+            placement.compose(pos,quat,unit);scale.makeScale(p.w/mod.size.x,p.h/mod.size.y,.8);
+            result.copy(placement).multiply(scale).multiply(shift).multiply(piece.matrixWorld);
+            batch.setMatrixAt(i,result);
+          }
+          batch.castShadow=true;batch.receiveShadow=true;batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();group.add(batch);
+        }
       }
-      if(spec.id==='apartmentfacade'&&catalog.length){
-        const picks=catalog.slice(0,5);
-        for(let floor=0;floor<17;floor++)for(let column=0;column<10;column++){
-          if((floor*19+column*7)%7===0)continue;
-          const x=-15.4+column*3.08,y=16.6+floor*3.12;
-          if(Math.abs(x)<2.1||Math.abs(Math.abs(x)-12)<1.1)continue;
-          putPanel(picks[(floor*3+column)%picks.length],x,y,5.25,2.4,2.35);
+      group.userData.realWindows=count;
+      // Place complete detailed lower facade modules on the service buildings.
+      const panel=original.getObjectByName('wall_window_centered_large_01');
+      const window=original.getObjectByName('window_centered_large_01');
+      const door=original.getObjectByName('dado_garage_door_01');
+      function putPart(node,x,y,z,w,h){
+        if(!node)return;const b=new T.Box3().setFromObject(node),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
+        if(s.x<.01||s.y<.01)return;
+        const clone=node.clone(true);clone.matrixAutoUpdate=false;clone.matrix.copy(node.matrixWorld);
+        const inner=new T.Group();inner.position.copy(c).multiplyScalar(-1);inner.add(clone);
+        const pivot=new T.Group();pivot.position.set(x,y,z);pivot.scale.set(w/s.x,h/s.y,.8);pivot.add(inner);group.add(pivot);
+        pivot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+      }
+      for(const side of [-1,1]){
+        for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+          const x=side*44+(col-1)*4.4,y=6+row*4;if(side>0&&y>=19)continue;
+          putPart(panel,x,y,-.55,4.35,3.8);putPart(window,x,y,-.48,2.95,2.05);
         }
+        putPart(door,side*33,6.8,14.95,4.2,5);
       }
     }
     if(spec.id==='fireescape'){
