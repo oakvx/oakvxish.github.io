@@ -1,0 +1,62 @@
+[
+  {
+    "id": "desk",
+    "slug": "metal_office_desk",
+    "label": "Steel office desk",
+    "author": "Ulan Cabanilla",
+    "source": "https://polyhaven.com/a/metal_office_desk",
+    "license": "CC0-1.0",
+    "local": "./facility/assets/desk/metal_office_desk_1k.gltf",
+    "remote": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_office_desk/metal_office_desk_1k.gltf"
+  },
+  {
+    "id": "chair",
+    "slug": "SchoolChair_01",
+    "label": "School chair",
+    "author": "Ethan Place",
+    "source": "https://polyhaven.com/a/SchoolChair_01",
+    "license": "CC0-1.0",
+    "local": "./facility/assets/chair/SchoolChair_01_1k.gltf",
+    "remote": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/SchoolChair_01/SchoolChair_01_1k.gltf"
+  },
+  {
+    "id": "rack",
+    "slug": "worn_metal_rack",
+    "label": "Worn metal rack",
+    "author": "Luca B",
+    "source": "https://polyhaven.com/a/worn_metal_rack",
+    "license": "CC0-1.0",
+    "local": "./facility/assets/rack/worn_metal_rack_1k.gltf",
+    "remote": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/worn_metal_rack/worn_metal_rack_1k.gltf"
+  },
+  {
+    "id": "power",
+    "slug": "power_box_01",
+    "label": "Electrical distribution box",
+    "author": "Rico Cilliers / Yann Kervran",
+    "source": "https://polyhaven.com/a/power_box_01",
+    "license": "CC0-1.0",
+    "local": "./facility/assets/power/power_box_01_1k.gltf",
+    "remote": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/power_box_01/power_box_01_1k.gltf"
+  },
+  {
+    "id": "crt",
+    "slug": "Television_01",
+    "label": "Vintage CRT television",
+    "author": "Gabriel Radić",
+    "source": "https://polyhaven.com/a/Television_01",
+    "license": "CC0-1.0",
+    "local": "./facility/assets/crt/Television_01_1k.gltf",
+    "remote": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Television_01/Television_01_1k.gltf"
+  },
+  {
+    "id": "lamp",
+    "slug": "industrial_pipe_lamp",
+    "label": "Industrial pipe lamp",
+    "author": "Mateusz Sadek",
+    "source": "https://polyhaven.com/a/industrial_pipe_lamp",
+    "license": "CC0-1.0",
+    "local": "./facility/assets/lamp/industrial_pipe_lamp_1k.gltf",
+    "remote": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_pipe_lamp/industrial_pipe_lamp_1k.gltf"
+  }
+]
