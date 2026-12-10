@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js?v=4';
+import {buildMonument} from './monument.js?v=5';
 
 export async function start(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,7 +9,7 @@ export async function start(){
  scene.background=new T.Color(0x293734);
  scene.fog=new T.FogExp2(0x303d38,.008);
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
  renderer.setSize(innerWidth,innerHeight);
  renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.05;
@@ -52,7 +52,7 @@ export async function start(){
    if(!running)return;
    frame=requestAnimationFrame(render);
    if(document.hidden){last=now;return}
-   const dt=Math.min(.05,(now-last)/1000);last=now;
+   const elapsed=(now-last)/1000;const dt=Math.min(.05,elapsed);last=now;
    progress=reduced.matches?desired:T.MathUtils.lerp(progress,desired,1-Math.exp(-dt*7));
    const i=Math.min(1,Math.floor(progress)),t=T.MathUtils.clamp(progress-i,0,1);
    const easing=t*t*(3-2*t);
@@ -61,8 +61,8 @@ export async function start(){
    camera.position.copy(position);target.copy(look);camera.lookAt(target);
    if(!reduced.matches)monument.tick(dt,now);
    renderer.render(scene,camera);
-   total+=dt*1000;
-   if(++frames===120){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderer.setSize(innerWidth,innerHeight)}frames=0;total=0;}
+   total+=elapsed*1000;
+   if(++frames===45){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderer.setSize(innerWidth,innerHeight)}frames=0;total=0;}
  }
  const canvas=renderer.domElement;
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();running=false;cancelAnimationFrame(frame);document.body.classList.remove('ready');document.getElementById('status').textContent='Ambiente 3D non disponibile.'});

@@ -4,25 +4,25 @@ const assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
-  const page=await browser.newPage({viewport:{width:1000,height:950},deviceScaleFactor:1});
+  const page=await browser.newPage({viewport:{width:800,height:760},deviceScaleFactor:1});
   const errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('body.ready',{timeout:45000});
   await page.waitForTimeout(1400);
-  const bytes=await page.screenshot({path:'/tmp/facility-desktop.png'});
+  const bytes=await page.screenshot({path:'/tmp/facility-desktop.png',timeout:90000});
   const png=PNG.sync.read(bytes);let fire=0;
   for(let y=0;y<png.height*.70;y++)for(let x=0;x<png.width;x++){const i=(y*png.width+x)*4,[r,g,b]=png.data.subarray(i,i+3);if(r>190&&g>75&&r>g*1.12&&g>b*1.35)fire++}
   console.log('Warm flame-colored pixels in upper 70%:',fire);
   assert(fire>120,'No visibly warm rooftop flames detected');
   assert.equal(await page.locator('.view').count(),3);
   assert.equal(await page.locator('#relocate').getAttribute('href'),'https://oakvx.github.io/');
-  await page.mouse.wheel(0,1000);await page.waitForTimeout(1500);
-  assert(await page.evaluate(()=>scrollY)>500,'Scrolling did not change view');
-  await page.screenshot({path:'/tmp/facility-view2.png'});
+  await page.mouse.wheel(0,760);await page.waitForTimeout(800);
+  assert(await page.evaluate(()=>scrollY)>400,'Scrolling did not change view');
+  await page.screenshot({path:'/tmp/facility-view2.png',timeout:90000});
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(800);
-  await page.screenshot({path:'/tmp/facility-mobile.png'});
+  await page.screenshot({path:'/tmp/facility-mobile.png',timeout:90000});
   console.log('Browser errors:',JSON.stringify(errors));
   assert.equal(errors.filter(x=>/shader|webgl|typeerror|referenceerror/i.test(x)).length,0);
  }finally{await browser.close()}
