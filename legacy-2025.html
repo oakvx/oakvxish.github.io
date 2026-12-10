@@ -1,0 +1,3633 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+<!--
+Source - https://stackoverflow.com/a
+Posted by 1010, modified by community. See post 'Timeline' for change history
+Retrieved 2026-01-14, License - CC BY-SA 3.0
+-->
+
+<link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+  <!-- TITLE (richiesto: non modificare) -->
+  <title>oakvx's creations!!</title>
+<meta name="google-site-verification" content="VvUmY6lMxWNTWM75UUbpV-3Clw2QV2BKi-MjCoJvTzc" />
+  <!-- SEO -->
+  <meta name="description" content="Sviluppatore Node.js a Bologna: automazioni AI, bot WhatsApp e backend affidabili (audit log, permessi, job queue, retry/backoff, OpenTelemetry). Progetti: synk (assistente operativo) e Δash (gestionale modulare data-first)." />
+  <meta name="keywords" content="sviluppatore nodejs bologna, automazioni ai node.js, bot whatsapp personalizzato, assistente operativo, booking whatsapp, google calendar freebusy, backend affidabile nodejs, audit log, ruoli permessi rbac acl, job queue, retry backoff, opentelemetry, gestionale modulare, workflow configurabile, data-first, dashboard operativa, crm leggero" />
+  <meta name="author" content="oakvx" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://oakvxish.github.io/" />
+  <script>
+    // Canonicalize URL (https + no /index.html + trailing slash)
+    (function () {
+      try {
+        const { protocol, host, pathname, search, hash } = window.location;
+
+        let path = pathname;
+
+        // /index.html -> /
+        path = path.replace(/\/index\.html$/i, "/");
+
+        // add trailing slash if no extension and not already ended
+        const hasExt = /\.[a-z0-9]+$/i.test(path);
+        if (!hasExt && !path.endsWith("/")) path += "/";
+
+        const target = "https://" + host + path + search + hash;
+        const current = protocol + "//" + host + pathname + search + hash;
+
+        if (protocol !== "https:" || current !== target) window.location.replace(target);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="sitemap" type="application/xml" href="https://oakvxish.github.io/sitemap.xml">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://oakvxish.github.io/" />
+  <meta property="og:title" content="oakvx - Sviluppatore Node.js | AI Automation Bologna" />
+  <meta property="og:description" content="Automazioni AI, bot WhatsApp e backend robusti in Node.js: regole chiare, audit log, job queue e osservabilità. Progetti: synk e Δash (gestionale modulare)." />
+  <meta property="og:image" content="https://oakvxish.github.io/og-image.jpg" />
+  <meta property="og:image:alt" content="Portfolio oakvx: Node.js, AI automation, synk e Δash" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="it_IT" />
+  <meta property="og:site_name" content="oakvx - Developer Portfolio" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@oakvx" />
+  <meta name="twitter:title" content="oakvx - Sviluppatore Node.js | AI Automation & Bot WhatsApp" />
+  <meta name="twitter:description" content="Automazioni AI e backend affidabili in Node.js: audit log, permessi, queue, retry/backoff, osservabilità. Progetti: synk e Δash." />
+  <meta name="twitter:image" content="https://oakvxish.github.io/og-image.jpg" />
+
+  <!-- Theme -->
+  <meta name="theme-color" content="#0B0D12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+
+  <!-- Fonts (non render-blocking) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  </noscript>
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+
+  <style>
+    :root{
+      --bg:#0B0D12;
+      --paper:#0F1522;
+      --paper2:#101A2B;
+      --ink:#FFFCF2;
+      --muted:#B6C0CF;
+      --muted2:#93A1B5;
+      --line:rgba(255,252,242,.14);
+      --line2:rgba(255,252,242,.08);
+      --shadow: 0 26px 90px rgba(0,0,0,.52);
+      --shadow2: 0 12px 34px rgba(0,0,0,.42);
+      --accent:#F2C94C;
+      --ok:#15B979;
+      --warn:#D97706;
+      --radius:22px;
+      --container: 1120px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --ease: cubic-bezier(.2,.8,.2,1);
+      --ease2: cubic-bezier(.16,1,.3,1);
+
+      --mx: 50vw; /* mouse x */
+      --my: 20vh; /* mouse y */
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1000px 520px at 18% 0%, rgba(242,201,76,.16), transparent 58%),
+        radial-gradient(900px 520px at 92% 10%, rgba(255,252,242,.06), transparent 60%),
+        radial-gradient(900px 620px at 50% 120%, rgba(21,185,121,.10), transparent 60%),
+        var(--bg);
+      color:var(--ink);
+      overflow-x:hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* subtle grain */
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+      mix-blend-mode:overlay;
+      opacity:.18;
+    }
+
+    a{color:inherit}
+    .container{max-width:var(--container); margin:0 auto; padding:0 22px}
+    .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0;}
+
+    :focus-visible{
+      outline: 2px solid rgba(242,201,76,.55);
+      outline-offset: 3px;
+      border-radius: 12px;
+    }
+
+    /* boot overlay + scroll progress + 3D orb (no cubi) */
+    .boot{
+  position:fixed; inset:0;
+  z-index:300;
+  display:flex; align-items:center; justify-content:center;
+  background: transparent;
+}
+
+/* layer blur separato: questo è quello che “cancella la gomma” */
+.boot-blur{
+  position:absolute;
+  inset:0;
+  z-index:1;
+
+  /* blur + tinta (più evidente) */
+  -webkit-backdrop-filter: blur(40px) saturate(1.15) contrast(1.06);
+  backdrop-filter: blur(40px) saturate(1.15) contrast(1.06);
+  background: rgba(11,13,18,.18);
+  will-change: -webkit-mask-image, mask-image, opacity;
+  transform: translateZ(0);
+/* mask accumulata (settata via JS) */
+  --bootMask: linear-gradient(#000 0 0);
+  -webkit-mask-image: var(--bootMask);
+  mask-image: var(--bootMask);
+
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+
+}
+
+/* assicurati che card + bisciolina stiano sopra */
+.boot-canvas{ z-index:0; }
+.boot-card{ position:relative; z-index:2; }
+.boot-wipe{ position:absolute; inset:0; z-index:3; pointer-events:none; }
+.boot-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  z-index:0;
+}
+
+/* blur spostato su .boot-blur */
+
+.boot-card{ position:relative; z-index:2; }
+.boot-wipe{ position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0 !important; }
+
+    .boot.hide{
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .38s var(--ease2);
+    }
+
+    /* wipe: cancella il boot con “scarabocchio” */
+    .boot.wipe .boot-card{
+      opacity:0;
+      transform: translateY(6px) scale(.99);
+      transition: opacity .22s var(--ease2), transform .22s var(--ease2);
+    }
+
+
+    #bootWipePath, .boot-wipe-ghost{
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill:none;
+    }
+    #bootWipePath{
+      stroke: rgba(255,252,242,.30);
+      stroke-width: 34;
+    }
+    .boot-wipe-ghost{
+      stroke: rgba(242,201,76,.18);
+      stroke-width: 24;
+      filter: blur(.25px);
+    }
+    .boot-card{
+      width:min(520px, calc(100vw - 32px));
+      border-radius: 22px;
+      border:1px solid rgba(255,252,242,.12);
+      background: rgba(15,21,34,.88);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .boot-top{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+    }
+    .boot-logo{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:34px; height:34px;
+      border-radius: 12px;
+      border:1px solid rgba(242,201,76,.28);
+      background: rgba(242,201,76,.10);
+      color: var(--accent);
+      box-shadow: 0 0 0 10px rgba(242,201,76,.08);
+    }
+    .boot-title{
+      font-family: var(--mono);
+      font-weight: 900;
+      color: rgba(255,252,242,.78);
+      font-size: 12px;
+    }
+    .boot-bar{
+      margin-top:14px;
+      height:10px;
+      border-radius:999px;
+      border:1px solid var(--line2);
+      background: rgba(0,0,0,.20);
+      overflow:hidden;
+    }
+    .boot-bar i{
+      display:block;
+      height:100%;
+      width:40%;
+      border-radius:999px;
+      background: linear-gradient(90deg,
+        rgba(242,201,76,.20),
+        rgba(242,201,76,.95),
+        rgba(21,185,121,.55)
+      );
+      animation: bootbar 1.05s var(--ease) infinite;
+    }
+    @keyframes bootbar{
+      0%{ transform: translateX(-55%); }
+      100%{ transform: translateX(220%); }
+    }
+    .boot-lines{
+      margin-top:12px;
+      font-family: var(--mono);
+      font-size:12px;
+      line-height:1.6;
+      color: rgba(255,252,242,.70);
+    }
+    .boot-lines div::before{
+      content:"> ";
+      color: rgba(242,201,76,.92);
+    }
+
+    .scroll-progress{
+      position:absolute;
+      left:0; top:0;
+      height:2px;
+      width:0;
+      border-radius:999px;
+      background: linear-gradient(90deg, rgba(242,201,76,.95), rgba(21,185,121,.70));
+      box-shadow: 0 0 0 6px rgba(242,201,76,.06);
+    }
+
+    .orb-wrap{
+      position:absolute;
+      right:-70px;
+      top:64px;
+      width:min(520px, 56vw);
+      height:min(520px, 56vw);
+      pointer-events:none;
+      z-index:0;
+      opacity:.95;
+      filter: drop-shadow(0 22px 80px rgba(0,0,0,.55));
+    }
+    @media (max-width: 980px){
+      .orb-wrap{
+        right:-110px;
+        top:80px;
+        width:min(520px, 78vw);
+        height:min(520px, 78vw);
+        opacity:.75;
+      }
+    }
+    .orb{
+      position:absolute; inset:0;
+      border-radius:999px;
+      transform-style: preserve-3d;
+      transform: perspective(900px)
+        rotateX(var(--orbRx, 18deg))
+        rotateY(var(--orbRy, -22deg));
+    }
+    .orb::before{
+      content:"";
+      position:absolute; inset:0;
+      border-radius:inherit;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(242,201,76,.22), transparent 45%),
+        radial-gradient(circle at 70% 75%, rgba(21,185,121,.16), transparent 46%),
+        radial-gradient(circle at 50% 50%, rgba(255,252,242,.07), transparent 55%);
+      border:1px solid rgba(255,252,242,.08);
+    }
+    .orb::after{
+      content:"";
+      position:absolute; inset:-2px;
+      border-radius:inherit;
+      background: conic-gradient(from 180deg,
+        rgba(242,201,76,.24),
+        rgba(255,252,242,.06),
+        rgba(21,185,121,.18),
+        rgba(255,252,242,.06),
+        rgba(242,201,76,.24)
+      );
+      filter: blur(18px);
+      opacity:.55;
+      transform: translateZ(-60px);
+    }
+    .orb-spin{
+      position:absolute; inset:0;
+      border-radius:inherit;
+      transform-style: preserve-3d;
+      animation: orbSpin 10s linear infinite;
+    }
+    @keyframes orbSpin{
+      to{ transform: rotateZ(360deg); }
+    }
+    .orb .ring{
+      position:absolute;
+      inset: 9%;
+      border-radius:999px;
+      border:1px solid rgba(255,252,242,.14);
+      transform-style: preserve-3d;
+    }
+    .orb .ring.v{ transform: rotateY(calc(var(--i) * 18deg)); }
+    .orb .ring.h{ transform: rotateX(calc(var(--i) * 18deg)); opacity:.55; }
+    .orb .spark{
+      position:absolute; inset:0;
+      border-radius:inherit;
+      background:
+        radial-gradient(4px 4px at 22% 32%, rgba(242,201,76,.95), transparent 60%),
+        radial-gradient(3px 3px at 76% 62%, rgba(21,185,121,.85), transparent 60%),
+        radial-gradient(2px 2px at 48% 78%, rgba(255,252,242,.75), transparent 60%);
+      mix-blend-mode: screen;
+      opacity:.9;
+      filter: blur(.2px);
+    }
+
+    /* ===== Ambient background layers ===== */
+    .bg-aurora{
+      position:fixed;
+      inset:-30%;
+      z-index:-3;
+      pointer-events:none;
+      background:
+        conic-gradient(from 140deg at 50% 50%,
+          rgba(242,201,76,.18),
+          rgba(255,252,242,.06),
+          rgba(21,185,121,.16),
+          rgba(255,252,242,.06),
+          rgba(242,201,76,.18)
+        );
+      filter: blur(70px) saturate(1.15);
+      opacity:.55;
+      transform-origin:center;
+      animation: auroraSpin 34s linear infinite;
+    }
+    @keyframes auroraSpin{ to{ transform: rotate(360deg); } }
+
+    .bg-grid{
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,252,242,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,252,242,.06) 1px, transparent 1px);
+      background-size: 56px 56px;
+      opacity:.14;
+      mask-image: radial-gradient(circle at 50% 10%, #000 0 45%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 50% 10%, #000 0 45%, transparent 78%);
+      transform: translateZ(0);
+    }
+
+    .bg-dots{
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      pointer-events:none;
+      background-image: radial-gradient(rgba(255,252,242,.16) 1px, transparent 1px);
+      background-size: 18px 18px;
+      opacity:.09;
+      mask-image: radial-gradient(circle at 50% 20%, #000 0 50%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 20%, #000 0 50%, transparent 82%);
+      animation: dotsDrift 18s linear infinite;
+    }
+    @keyframes dotsDrift{
+      from{ transform: translate3d(0,0,0); }
+      to{ transform: translate3d(-24px, 18px, 0); }
+    }
+
+    /* usa già --mx/--my dal tuo pointer FX per “muovere” l'aurora vicino al mouse */
+    .bg-aurora{
+      background:
+        radial-gradient(900px 520px at var(--mx) var(--my), rgba(242,201,76,.18), transparent 60%),
+        radial-gradient(900px 520px at calc(100% - var(--mx)) calc(100% - var(--my)), rgba(21,185,121,.14), transparent 60%),
+        conic-gradient(from 140deg at 50% 50%,
+          rgba(242,201,76,.14),
+          rgba(255,252,242,.05),
+          rgba(21,185,121,.12),
+          rgba(255,252,242,.05),
+          rgba(242,201,76,.14)
+        );
+    }
+
+    /* ===== Card polish: gloss + micro-lift ===== */
+    .card{
+      position:relative;
+      overflow:hidden;
+    }
+    .card::after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background: linear-gradient(120deg,
+        transparent 42%,
+        rgba(242,201,76,.10) 48%,
+        rgba(255,252,242,.06) 52%,
+        transparent 58%
+      );
+      transform: translateX(-36%) rotate(8deg);
+      opacity:0;
+      transition: opacity .18s var(--ease), transform .55s var(--ease2);
+      pointer-events:none;
+    }
+    .card:hover::after{
+      opacity:1;
+      transform: translateX(36%) rotate(8deg);
+    }
+
+    .card:hover{
+      transform: translateY(-2px);
+    }
+
+    /* ===== Card reveal (stagger) ===== */
+    [data-anim="1"]{
+      opacity:0;
+      transform: translateY(14px) scale(.992);
+      filter: saturate(.98);
+      transition:
+        opacity .55s var(--ease2),
+        transform .55s var(--ease2),
+        filter .55s var(--ease2);
+      will-change: opacity, transform;
+    }
+    [data-anim="1"].is-visible{
+      opacity:1;
+      transform: translateY(0) scale(1);
+      filter: saturate(1);
+      transition-delay: var(--d, 0ms);
+    }
+
+    /* ===== Premium intro reveal (scribble) ===== */
+    .reveal{
+      position:fixed;
+      inset:0;
+      z-index: 350;
+      pointer-events:none;
+      background:
+        radial-gradient(1000px 520px at 18% 0%, rgba(242,201,76,.10), transparent 58%),
+        radial-gradient(900px 520px at 92% 10%, rgba(255,252,242,.05), transparent 60%),
+        radial-gradient(900px 620px at 50% 120%, rgba(21,185,121,.08), transparent 60%),
+        var(--bg);
+      /* “foro” che rivela la pagina */
+      --rx: 50%;
+      --ry: 20%;
+      --rr: 0px;
+      -webkit-mask-image: radial-gradient(circle var(--rr) at var(--rx) var(--ry), transparent 0 62%, #000 64%);
+      mask-image: radial-gradient(circle var(--rr) at var(--rx) var(--ry), transparent 0 62%, #000 64%);
+      opacity:1;
+      transition: opacity .28s var(--ease2);
+    }
+    .reveal.done{ opacity:0; }
+
+    .reveal-scribble{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      opacity:.95;
+      filter: drop-shadow(0 18px 70px rgba(0,0,0,.55));
+    }
+    #revealPath{
+      stroke: rgba(242,201,76,.92);
+      stroke-width: 18;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      opacity: .92;
+    }
+
+    /* ===== Ambient background layers (apple-ish) ===== */
+    .bg-aurora{
+      position:fixed;
+      inset:-35%;
+      z-index:-3;
+      pointer-events:none;
+      background:
+        radial-gradient(900px 520px at var(--mx) var(--my), rgba(242,201,76,.14), transparent 60%),
+        radial-gradient(900px 520px at calc(100% - var(--mx)) calc(100% - var(--my)), rgba(21,185,121,.11), transparent 60%),
+        conic-gradient(from 140deg at 50% 50%,
+          rgba(242,201,76,.10),
+          rgba(255,252,242,.04),
+          rgba(21,185,121,.09),
+          rgba(255,252,242,.04),
+          rgba(242,201,76,.10)
+        );
+      filter: blur(70px) saturate(1.12);
+      opacity:.60;
+      transform-origin:center;
+      animation: auroraSpin 38s linear infinite;
+    }
+    @keyframes auroraSpin{ to{ transform: rotate(360deg); } }
+
+    .bg-grid{
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,252,242,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,252,242,.055) 1px, transparent 1px);
+      background-size: 64px 64px;
+      opacity:.12;
+      mask-image: radial-gradient(circle at 50% 12%, #000 0 48%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 50% 12%, #000 0 48%, transparent 78%);
+      transform: translateZ(0);
+    }
+
+    .bg-dots{
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      pointer-events:none;
+      background-image: radial-gradient(rgba(255,252,242,.16) 1px, transparent 1px);
+      background-size: 18px 18px;
+      opacity:.08;
+      mask-image: radial-gradient(circle at 50% 22%, #000 0 52%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 22%, #000 0 52%, transparent 82%);
+      animation: dotsDrift 18s linear infinite;
+    }
+    @keyframes dotsDrift{
+      from{ transform: translate3d(0,0,0); }
+      to{ transform: translate3d(-26px, 18px, 0); }
+    }
+
+    .bg-vignette{
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      pointer-events:none;
+      background:
+        radial-gradient(900px 520px at 50% 20%, rgba(0,0,0,0), rgba(0,0,0,.28) 70%, rgba(0,0,0,.52) 100%);
+      opacity:.85;
+    }
+
+    /* ===== Card premium motion ===== */
+    .card{ position:relative; overflow:hidden; }
+    .card::after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background: linear-gradient(120deg,
+        transparent 42%,
+        rgba(255,252,242,.06) 48%,
+        rgba(242,201,76,.10) 52%,
+        transparent 58%
+      );
+      transform: translateX(-36%) rotate(8deg);
+      opacity:0;
+      transition: opacity .18s var(--ease), transform .55s var(--ease2);
+      pointer-events:none;
+    }
+    .card:hover::after{
+      opacity:1;
+      transform: translateX(36%) rotate(8deg);
+    }
+
+    /* entrance anim */
+    [data-anim="1"]{
+      opacity:0;
+      transform: translateY(14px) scale(.992);
+      filter: saturate(.98);
+      transition:
+        opacity .62s var(--ease2),
+        transform .62s var(--ease2),
+        filter .62s var(--ease2);
+      will-change: opacity, transform;
+    }
+    [data-anim="1"].is-visible{
+      opacity:1;
+      transform: translateY(0) scale(1);
+      filter: saturate(1);
+      transition-delay: var(--d, 0ms);
+    }
+
+    /* hover micro (pulito) */
+    .project:hover, .service:hover, .note:hover{
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: rgba(242,201,76,.16);
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .reveal{ display:none !important; }
+      [data-anim="1"]{ opacity:1 !important; transform:none !important; filter:none !important; }
+      .bg-aurora, .bg-dots{ animation:none !important; }
+    }
+
+    /* nav */
+    .nav{
+      position:sticky; top:0; z-index:50;
+      background: rgba(11,13,18,.72);
+      backdrop-filter: blur(14px);
+      border-bottom:1px solid var(--line2);
+    }
+    .nav-inner{
+      height:68px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      text-decoration:none;
+      font-weight:900;
+      letter-spacing:-.03em;
+    }
+    .brand-logo{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+
+  width:20px;
+  height:20px;
+  border-radius:7px;
+
+  color: var(--accent);
+  background: rgba(242,201,76,.10);
+  border: 1px solid rgba(242,201,76,.18);
+  box-shadow: 0 0 0 5px rgba(242,201,76,.08);
+
+  overflow:hidden; /* importantissimo per img */
+}
+    .links{
+      display:flex; gap:6px; flex-wrap:wrap; align-items:center;
+    }
+    .links a{
+      text-decoration:none;
+      font-weight:900;
+      font-size:13px;
+      padding:9px 10px;
+      border-radius:12px;
+      color: rgba(255,252,242,.78);
+      transition: background .15s var(--ease), transform .15s var(--ease), color .15s var(--ease);
+    }
+    .links a:hover{
+      background: rgba(255,252,242,.06);
+      transform: translateY(-1px);
+    }
+    .links a.active{
+      color: rgba(255,252,242,.96);
+      background: rgba(242,201,76,.10);
+      border: 1px solid rgba(242,201,76,.18);
+    }
+    .right{display:flex; gap:10px; align-items:center;}
+
+    .kbd{
+      font-family: var(--mono);
+      font-size:12px;
+      padding:3px 8px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background: rgba(15,21,34,.75);
+      color: rgba(255,252,242,.76);
+    }
+
+    /* buttons */
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:12px 16px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(15,21,34,.72);
+      text-decoration:none;
+      font-weight:900;
+      letter-spacing:-.01em;
+      transition: transform .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+      cursor:pointer;
+      color: rgba(255,252,242,.92);
+      will-change: transform;
+    }
+    .btn:hover{transform: translateY(-2px); box-shadow: var(--shadow2); background: rgba(16,26,43,.92); border-color: rgba(242,201,76,.26);}
+    .btn:active{transform: translateY(0px) scale(.98)}
+    .btn.primary{
+      border-color: rgba(242,201,76,.35);
+      color: #0B0D12;
+      background: linear-gradient(180deg, rgba(242,201,76,.98), rgba(242,201,76,.72));
+    }
+    .btn.primary:hover{ background: linear-gradient(180deg, rgba(242,201,76,1), rgba(242,201,76,.78)); }
+    .btn.ghost{ background: transparent; }
+    .btn.small{padding:10px 12px; font-size:13px;}
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(15,21,34,.72);
+      font-weight:900;
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color: rgba(255,252,242,.78);
+      white-space:nowrap;
+    }
+    .pill.ok{ border-color: rgba(21,185,121,.35); background: rgba(21,185,121,.12); color: rgba(163,255,216,.92); }
+    .pill.dev{ border-color: rgba(217,119,6,.35); background: rgba(217,119,6,.14); color: rgba(255,210,160,.95); }
+
+    /* selling */
+    .selling{
+      margin-top:14px;
+      border:1px solid rgba(242,201,76,.22);
+      background:
+        radial-gradient(520px 180px at 18% 10%, rgba(242,201,76,.18), transparent 62%),
+        radial-gradient(520px 180px at 92% 40%, rgba(255,252,242,.06), transparent 60%),
+        rgba(16,26,43,.68);
+      border-radius: 18px;
+      padding:14px 14px 12px;
+      box-shadow: var(--shadow2);
+    }
+    .selling-top{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      margin-bottom:8px;
+    }
+    .selling-badge{
+      display:inline-flex; align-items:center; gap:10px;
+      font-weight:950;
+      letter-spacing:-.02em;
+      background: rgba(242,201,76,.16);
+      border:1px solid rgba(242,201,76,.28);
+      border-radius: 999px;
+      padding:8px 12px;
+      color: rgba(255,252,242,.92);
+      text-transform:none;
+    }
+    .pulse{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(242,201,76,.35);
+      animation: pulse 1.6s ease-out infinite;
+    }
+    @keyframes pulse{
+      0%{ box-shadow: 0 0 0 0 rgba(242,201,76,.32); }
+      70%{ box-shadow: 0 0 0 12px rgba(242,201,76,0); }
+      100%{ box-shadow: 0 0 0 0 rgba(242,201,76,0); }
+    }
+    .selling p{
+      margin:0;
+      color: rgba(255,252,242,.74);
+      line-height:1.75;
+      font-size:14px;
+      max-width: 90ch;
+    }
+    .selling-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+
+    /* hero */
+    header{
+      padding:52px 0 34px;
+      position:relative;
+      overflow:hidden;
+    }
+    header::after{
+      content:"oakvx";
+      position:absolute;
+      left:50%;
+      top:10px;
+      transform: translateX(-50%);
+      font-weight:950;
+      letter-spacing:-.06em;
+      font-size: clamp(74px, 16vw, 220px);
+      color: rgba(255,252,242,.06);
+      pointer-events:none;
+      white-space:nowrap;
+      z-index:0;
+    }
+
+    .hero{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+      align-items:start;
+    }
+    h1{
+      margin:14px 0 12px;
+      font-size: clamp(40px, 4.6vw, 62px);
+      line-height:1.02;
+      letter-spacing:-.05em;
+    }
+    .lead{
+      margin:0;
+      color: rgba(255,252,242,.76);
+      font-size:16px;
+      line-height:1.85;
+      max-width: 78ch;
+    }
+    .hero-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+
+    .card{
+      background: rgba(16,26,43,.62);
+      border:1px solid var(--line2);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      transform: translateZ(0);
+    }
+
+    /* reveal on scroll */
+    [data-reveal]{
+      opacity:0;
+      transform: translateY(14px);
+      transition: opacity .55s var(--ease2), transform .55s var(--ease2);
+    }
+    [data-reveal].is-visible{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    .hero-card{
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero-card::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(480px 240px at 18% 0%, rgba(242,201,76,.16), transparent 60%),
+        radial-gradient(520px 260px at 90% 20%, rgba(255,252,242,.05), transparent 62%);
+      opacity:.95;
+      pointer-events:none;
+    }
+    .hero-card > *{position:relative}
+    .kv{
+      display:flex; justify-content:space-between; align-items:baseline;
+      padding:12px 0;
+      border-bottom:1px solid var(--line2);
+    }
+    .kv:last-child{border-bottom:none}
+    .kv b{font-size:13px; letter-spacing:-.01em}
+    .kv span{color: rgba(255,252,242,.70); font-size:13px}
+
+    .meta-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+
+    /* device mock */
+    .mock{
+      border:1px solid var(--line2);
+      border-radius: 20px;
+      background: rgba(15,21,34,.72);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+    }
+    .mock-top{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:10px 12px;
+      border-bottom:1px solid var(--line2);
+      background: rgba(255,252,242,.04);
+    }
+    .dots{display:flex; gap:6px}
+    .dots i{width:9px; height:9px; border-radius:999px; display:block; background: rgba(255,252,242,.22)}
+    .mock-title{
+      font-family: var(--mono);
+      font-size:12px;
+      color: rgba(255,252,242,.62);
+    }
+    .mock-body{
+      padding:12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .block{
+      border:1px solid var(--line2);
+      border-radius: 16px;
+      background: rgba(16,26,43,.52);
+      padding:12px;
+      min-height: 78px;
+      transition: transform .22s var(--ease), border-color .22s var(--ease), background .22s var(--ease);
+    }
+    .block:hover{
+      transform: translateY(-2px);
+      border-color: rgba(242,201,76,.18);
+      background: rgba(16,26,43,.62);
+    }
+    .block b{
+      display:block;
+      font-size:12px;
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      color: rgba(255,252,242,.78);
+    }
+    .block span{
+      display:block;
+      margin-top:8px;
+      color: rgba(255,252,242,.70);
+      font-size:13px;
+      line-height:1.55;
+    }
+
+    /* sections */
+    section{padding:48px 0; content-visibility:auto; contain-intrinsic-size: 1px 900px;}
+    .section-head{
+      display:flex; align-items:end; justify-content:space-between; gap:14px;
+      margin-bottom:14px;
+    }
+    h2{
+      margin:0;
+      font-size: 26px;
+      letter-spacing:-.03em;
+    }
+    .hint{
+      margin:0;
+      color: rgba(255,252,242,.68);
+      font-size:14px;
+      line-height:1.6;
+      max-width: 64ch;
+    }
+
+    /* tags */
+    .tag{
+      font-size:12px;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid var(--line2);
+      background: rgba(16,26,43,.62);
+      color: rgba(255,252,242,.74);
+      font-weight:900;
+    }
+
+    /* project grid */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:14px;
+    }
+
+    /* filters */
+    .filters{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin: 10px 0 16px;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--line2);
+      background: rgba(15,21,34,.58);
+      font-weight:900;
+      font-size:13px;
+      color: rgba(255,252,242,.82);
+      cursor:pointer;
+      transition: transform .16s var(--ease), border-color .16s var(--ease), background .16s var(--ease);
+      user-select:none;
+    }
+    .chip:hover{ transform: translateY(-1px); border-color: rgba(242,201,76,.18); }
+    .chip.active{ background: rgba(242,201,76,.12); border-color: rgba(242,201,76,.26); color: rgba(255,252,242,.95); }
+
+    /* projects */
+    .project{
+      grid-column: span 12;
+      padding:0;
+      overflow:hidden;
+      cursor:pointer;
+      transform-origin: center;
+      will-change: transform;
+      transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s var(--ease), filter .22s var(--ease);
+      position:relative;
+    }
+    .project:hover{
+      box-shadow: var(--shadow);
+      border-color: rgba(242,201,76,.18);
+      filter: saturate(1.03);
+    }
+    .project:focus-within{
+      outline: 2px solid rgba(242,201,76,.25);
+      outline-offset: 2px;
+    }
+    .project[data-tilt="1"]{ transform: perspective(900px) translateY(var(--ty,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); }
+    .project[data-tilt="1"]:hover{ transform: perspective(900px) translateY(-4px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); }
+
+    .project::after{
+      content:"";
+      position:absolute; inset:0;
+      border-radius: inherit;
+      pointer-events:none;
+      background:
+        radial-gradient(620px circle at var(--lx,50%) var(--ly,50%),
+          rgba(242,201,76,.18),
+          rgba(255,252,242,.06) 20%,
+          transparent 46%);
+      opacity:0;
+      transition: opacity .18s var(--ease);
+    }
+    .project:hover::after{ opacity:1; }
+
+    .project-body{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      min-height: 260px;
+    }
+    .project-left{padding:16px}
+    .project-right{
+      border-left:1px solid var(--line2);
+      padding:16px;
+      background:
+        radial-gradient(520px 220px at 25% 10%, rgba(242,201,76,.12), transparent 62%),
+        radial-gradient(520px 220px at 85% 20%, rgba(255,252,242,.05), transparent 62%),
+        rgba(15,21,34,.58);
+    }
+    .project-top{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap}
+    .project h3{
+      margin:10px 0 8px;
+      font-size:18px;
+      letter-spacing:-.02em;
+    }
+    .project p{
+      margin:0;
+      color: rgba(255,252,242,.74);
+      line-height:1.75;
+    }
+
+    .bullets{
+      margin:12px 0 0;
+      padding-left: 18px;
+      color: rgba(255,252,242,.72);
+      line-height:1.75;
+      font-size:14px;
+    }
+    .bullets li{ margin: 6px 0; }
+    .bullets b{ color: rgba(255,252,242,.92); }
+
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+
+    /* service cards */
+    .service{
+      padding:16px; position:relative; overflow:hidden;
+    }
+    .service::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(560px 240px at 18% 0%, rgba(242,201,76,.14), transparent 62%),
+        radial-gradient(520px 240px at 90% 40%, rgba(255,252,242,.05), transparent 62%);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .service > *{position:relative}
+    .service h3{margin:10px 0 8px; font-size:18px; letter-spacing:-.02em}
+    .service p{margin:0; color:rgba(255,252,242,.74); line-height:1.75}
+    .service-meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+
+    .kpi{
+      border:1px solid var(--line2);
+      background: rgba(16,26,43,.55);
+      border-radius: 16px;
+      padding:12px;
+      margin-top:12px;
+    }
+    .kpi b{display:block; font-size:12px; letter-spacing:.10em; text-transform:uppercase; color:rgba(255,252,242,.78)}
+    .kpi span{display:block; margin-top:8px; color:rgba(255,252,242,.70); font-size:13px; line-height:1.55}
+
+        /* ===== Services carousel (App Store cards) ===== */
+    .carousel{
+      position:relative;
+      isolation:isolate;
+      --c-pad: 26px;
+      --c-radius: 30px;
+    }
+
+    .carousel-viewport{
+      overflow-x:auto;
+      scroll-snap-type:x mandatory;
+      scroll-padding-inline: var(--c-pad);
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+
+      border-radius: var(--c-radius);
+      border:1px solid rgba(255,252,242,.10);
+      background: rgba(15,21,34,.36);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+
+      padding: 18px 0;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    .carousel-viewport.dragging{
+      cursor: grabbing;
+      scroll-snap-type: none;
+    }
+
+    .carousel-viewport::-webkit-scrollbar{ height: 0; }
+    .carousel-viewport{ scrollbar-width: none; }
+
+    .carousel-track{
+      display:flex;
+      gap:18px;
+      padding: 0 var(--c-pad);
+      align-items:stretch;
+    }
+
+    .service-slide{
+      flex: 0 0 86%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+
+      transform: scale(.94);
+      opacity: .88;
+      filter: saturate(.96);
+
+      transition: transform .40s var(--ease2), opacity .40s var(--ease2), filter .40s var(--ease2);
+      will-change: transform;
+    }
+    .service-slide.is-active{
+      transform: scale(1);
+      opacity: 1;
+      filter: saturate(1.05);
+    }
+
+    @media (min-width: 980px){
+      .service-slide{ flex-basis: 44%; }
+    }
+    @media (min-width: 1260px){
+      .service-slide{ flex-basis: 36%; }
+    }
+
+    /* edge fade (peek) */
+    .carousel::before,
+    .carousel::after{
+      content:"";
+      position:absolute;
+      top:0; bottom:0;
+      width: 62px;
+      pointer-events:none;
+      z-index:2;
+    }
+    .carousel::before{
+      left:0;
+      background: linear-gradient(90deg, rgba(11,13,18,.96), rgba(11,13,18,0));
+      border-radius: var(--c-radius) 0 0 var(--c-radius);
+    }
+    .carousel::after{
+      right:0;
+      background: linear-gradient(270deg, rgba(11,13,18,.96), rgba(11,13,18,0));
+      border-radius: 0 var(--c-radius) var(--c-radius) 0;
+    }
+
+    .carousel-btn{
+      position:absolute;
+      top:50%;
+      transform: translateY(-50%);
+      z-index: 3;
+
+      width:46px;
+      height:46px;
+      border-radius:999px;
+
+      border:1px solid rgba(255,252,242,.12);
+      background: rgba(15,21,34,.50);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+
+      color: rgba(255,252,242,.92);
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+
+      box-shadow: 0 18px 55px rgba(0,0,0,.40);
+      cursor:pointer;
+
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s var(--ease2), transform .22s var(--ease2), background .22s var(--ease2), border-color .22s var(--ease2);
+    }
+
+    .carousel:hover .carousel-btn,
+    .carousel:focus-within .carousel-btn{
+      opacity: 1;
+      pointer-events:auto;
+    }
+
+    .carousel-btn:hover{
+      border-color: rgba(242,201,76,.22);
+      background: rgba(16,26,43,.70);
+      transform: translateY(-50%) scale(1.04);
+    }
+
+    #servicesPrev{ left: 10px; }
+    #servicesNext{ right: 10px; }
+
+    /* su mobile: swipe + dots (niente frecce) */
+    @media (max-width: 520px){
+      .carousel-btn{ display:none; }
+      .carousel::before, .carousel::after{ width: 36px; }
+    }
+
+    .carousel-dots{
+      display:flex;
+      justify-content:center;
+      gap:8px;
+      padding-top: 12px;
+      user-select:none;
+    }
+    .carousel-dot{
+      width:7px;
+      height:7px;
+      border-radius:999px;
+      border:1px solid rgba(255,252,242,.12);
+      background: rgba(255,252,242,.18);
+      padding:0;
+      cursor:pointer;
+      transition: width .25s var(--ease2), background .25s var(--ease2), transform .25s var(--ease2), border-color .25s var(--ease2);
+    }
+    .carousel-dot[aria-current="true"]{
+      width:22px;
+      background: rgba(255,252,242,.74);
+      border-color: rgba(255,252,242,.22);
+    }
+
+    /* ===== Service card (Today / App Store) ===== */
+    .service{
+      padding:22px;
+      border-radius: 30px;
+      border:1px solid rgba(255,252,242,.12);
+      background: rgba(16,26,43,.56);
+      box-shadow: 0 26px 90px rgba(0,0,0,.46);
+      position:relative;
+      overflow:hidden;
+
+      min-height: 440px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .service::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(760px 360px at 20% 0%, rgba(242,201,76,.28), transparent 60%),
+        radial-gradient(720px 340px at 86% 18%, rgba(21,185,121,.18), transparent 62%),
+        radial-gradient(620px 320px at 50% 55%, rgba(255,252,242,.07), transparent 62%),
+        linear-gradient(180deg, rgba(255,252,242,.08) 0%, rgba(255,252,242,0) 52%, rgba(11,13,18,.80) 100%);
+      opacity:.95;
+      pointer-events:none;
+    }
+    .service > *{ position:relative; }
+
+    .service .project-top{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+      margin-bottom:2px;
+    }
+    .service .project-top > div{ max-width: 34ch; }
+
+    .service h3{
+      margin: 8px 0 0;
+      font-size: clamp(22px, 2.4vw, 30px);
+      line-height:1.08;
+      letter-spacing:-.04em;
+    }
+
+    .service p{
+      margin:0;
+      color: rgba(255,252,242,.78);
+      line-height:1.78;
+      font-size:15px;
+    }
+
+    .service .kpi{
+      margin-top: 4px;
+      border:1px solid rgba(255,252,242,.10);
+      background: rgba(0,0,0,.20);
+      border-radius: 18px;
+      padding:14px;
+    }
+    .service .kpi b{ color: rgba(255,252,242,.82); }
+
+    .service-meta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 2px;
+    }
+
+    .service .actions{
+      margin-top:auto;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    /* updates (GitHub) */
+    .repo{
+      grid-column: span 6;
+      padding: var(--card-pad);
+      border-radius: var(--radius);
+    }
+    .repo h4{ margin:0 0 8px; letter-spacing:-.01em; font-size:16px; }
+    .repo p{ margin:0; color: rgba(255,252,242,.74); line-height:1.75; }
+    .repo-meta{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:12px;
+      color: rgba(255,252,242,.66);
+      font-family: var(--mono);
+      font-size:12px;
+    }
+    .repo a{ text-decoration:none; }
+    .repo a:hover{ text-decoration:underline; }
+
+    @media (max-width: 980px){
+      .repo{ grid-column: span 12; }
+    }
+
+    /* build notes */
+    .note{grid-column: span 4; padding:16px}
+    .note h4{ margin:0 0 8px; letter-spacing:-.01em; font-size:16px; }
+    .note p{ margin:0; color: rgba(255,252,242,.74); line-height:1.75; }
+
+    /* contact */
+    .contact{grid-column: span 12; padding:16px; display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap}
+    .contact p{ margin:10px 0 0; color: rgba(255,252,242,.74); line-height:1.75; max-width: 72ch; }
+    .social{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+    footer{
+      padding:28px 0 40px;
+      border-top:1px solid var(--line2);
+      color: rgba(255,252,242,.66);
+      margin-top: 20px;
+    }
+    .footer-row{display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap}
+
+    /* command palette */
+    .palette{
+      position:fixed; inset:0;
+      display:none;
+      align-items:center; justify-content:center;
+      background: rgba(0,0,0,.52);
+      z-index:80;
+      padding:18px;
+    }
+    .palette.open{display:flex}
+    .palette-box{
+      width:min(760px, 100%);
+      border-radius: 18px;
+      border:1px solid var(--line2);
+      background: rgba(15,21,34,.92);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .palette-head{
+      padding:12px;
+      border-bottom:1px solid var(--line2);
+      display:flex; gap:10px; align-items:center;
+    }
+    .palette-head input{
+      width:100%;
+      border:1px solid var(--line2);
+      background: rgba(16,26,43,.88);
+      color: var(--ink);
+      border-radius: 14px;
+      padding:12px 12px;
+      font: 900 14px Inter, system-ui, sans-serif;
+      outline:none;
+    }
+    .palette-list{padding:8px}
+    .item{
+      display:flex; justify-content:space-between; gap:12px; align-items:center;
+      padding:10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition: background .12s var(--ease);
+    }
+    .item:hover{background: rgba(255,252,242,.06)}
+    .item.active{background: rgba(242,201,76,.10); border: 1px solid rgba(242,201,76,.14)}
+    .item b{display:block; font-weight:950}
+    .item small{display:block; color: rgba(255,252,242,.66); font-weight:900; margin-top:2px}
+
+    /* modal */
+    .modal{ position:fixed; inset:0; z-index:90; display:none; }
+    .modal.open{display:block}
+    .modal-backdrop{ position:absolute; inset:0; background: rgba(0,0,0,.56); opacity:0; transition: opacity .18s var(--ease2); }
+    .modal.open .modal-backdrop{ opacity:1; }
+
+    .sheet{
+      position:fixed;
+      left:50%;
+      top:50%;
+      width:min(920px, calc(100vw - 32px));
+      height:min(88vh, 860px);
+      transform: translate(-50%,-50%) scale(.985);
+      opacity:0;
+
+      border-radius:22px;
+      border:1px solid var(--line2);
+      background: rgba(15,21,34,.92);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow:auto;
+      z-index: 91;
+    }
+    .modal.open .sheet{
+      transform: translate(-50%,-50%) scale(1);
+      opacity:1;
+    }
+    @media (max-width: 720px){
+      .sheet{
+        width: calc(100vw - 18px);
+        height: calc(100vh - 18px);
+        border-radius: 18px;
+      }
+    }
+
+    .sheet-head{
+      position:sticky; top:0;
+      display:flex; justify-content:space-between; align-items:flex-start; gap:12px;
+      padding:16px;
+      border-bottom:1px solid var(--line2);
+      background: rgba(15,21,34,.92);
+      z-index:2;
+    }
+    .sheet-head h3{ margin:10px 0 0; font-weight:950; letter-spacing:-.02em; }
+    .sheet-body{ padding:16px; }
+
+    .panel{
+      border:1px solid var(--line2);
+      background: rgba(16,26,43,.58);
+      border-radius: 18px;
+      padding:14px;
+      margin-bottom:12px;
+    }
+    .panel h4{ margin:0 0 8px; font-weight:950; letter-spacing:-.01em; }
+    .panel p, .panel li{ color: rgba(255,252,242,.74); line-height:1.75; }
+    .panel ul{ margin:8px 0 0; padding-left:18px; }
+    .codebox{
+      font-family: var(--mono);
+      font-size: 12px;
+      border-radius: 16px;
+      padding:12px;
+      border:1px solid var(--line2);
+      background: rgba(0,0,0,.22);
+      color: rgba(255,252,242,.84);
+      overflow:auto;
+      white-space:pre;
+      line-height:1.55;
+    }
+    .stackline{display:flex; gap:8px; flex-wrap:wrap}
+
+    /* toast */
+    #toast{
+      position:fixed;
+      bottom:18px; left:50%;
+      transform:translateX(-50%);
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid var(--line2);
+      background:rgba(15,21,34,.92);
+      backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-weight:950;
+      z-index:120;
+      opacity:0;
+      transition: opacity .16s var(--ease), transform .16s var(--ease);
+      pointer-events:none;
+      box-shadow: var(--shadow2);
+    }
+    #toast.show{ opacity: 1; transform: translateX(-50%) translateY(-2px); }
+
+    /* back to top */
+    .fab{
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      pointer-events:none;
+    }
+    .fab .btn{ pointer-events:auto; padding: 12px 14px; }
+    .fab.hide{ display:none; }
+
+    /* spotlight + cursor */
+        .spotlight{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index: 5;
+      background:
+        radial-gradient(720px circle at var(--mx) var(--my),
+          rgba(242,201,76,.18),
+          rgba(242,201,76,.08) 22%,
+          rgba(11,13,18,0) 58%),
+        radial-gradient(680px circle at var(--mx2) var(--my2),
+          rgba(21,185,121,.12),
+          rgba(21,185,121,.06) 24%,
+          rgba(11,13,18,0) 62%),
+        radial-gradient(560px circle at var(--mx3) var(--my3),
+          rgba(255,252,242,.09),
+          rgba(255,252,242,.04) 26%,
+          rgba(11,13,18,0) 62%),
+        radial-gradient(900px 520px at 18% 0%, rgba(242,201,76,.08), transparent 60%),
+        radial-gradient(900px 520px at 92% 10%, rgba(255,252,242,.04), transparent 62%);
+      mix-blend-mode: screen;
+      opacity:.95;
+      filter: blur(.2px);
+      animation: spotPulse 4.8s ease-in-out infinite;
+    }
+    @keyframes spotPulse{
+      0%,100%{ opacity:.88; }
+      50%{ opacity:1; }
+    }
+
+    body, a, button, .btn, .project, [role='button'] { cursor: none; }
+    input, textarea, select { cursor: auto; }
+    input, textarea { cursor: text; }
+
+    .cursor{
+      position:fixed;
+      left:0; top:0;
+      width:34px; height:34px;
+      border-radius:999px;
+      border:1px solid rgba(255,252,242,.45);
+      background: rgba(15,21,34,.12);
+      box-shadow: 0 0 0 10px rgba(242,201,76,.08);
+      pointer-events:none;
+      z-index: 200;
+      transform: translate3d(-100px,-100px,0);
+      transition: width .18s var(--ease), height .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease);
+      backdrop-filter: blur(6px);
+    }
+    .cursor-dot{
+      position:fixed;
+      left:0; top:0;
+      width:7px; height:7px;
+      border-radius:999px;
+      background: var(--accent);
+      pointer-events:none;
+      z-index: 201;
+      transform: translate3d(-100px,-100px,0);
+    }
+    .cursor.is-hover{
+      width:44px; height:44px;
+      border-color: rgba(242,201,76,.55);
+      background: rgba(242,201,76,.08);
+    }
+
+    @media (hover:none), (pointer:coarse){
+      body, a, button, .btn, .project, [role='button'], input, textarea, select { cursor: auto; }
+      .cursor, .cursor-dot, .spotlight { display:none; }
+    }
+
+    @media (max-width: 980px){
+      .links{display:none}
+      .nav-inner{height:64px}
+      header{padding:46px 0 28px}
+
+      .hero{grid-template-columns:1fr}
+      .project-body{grid-template-columns:1fr; min-height:auto}
+      .project-right{border-left:none; border-top:1px solid var(--line2)}
+      .note{grid-column: span 12}
+      .contact{flex-direction:column; align-items:flex-start}
+    }
+
+    @media (max-width: 520px){
+      .container{padding:0 16px}
+      header{padding:38px 0 22px}
+      header::after{
+        top:18px;
+        font-size:clamp(56px, 20vw, 140px);
+      }
+      h1{font-size:clamp(34px, 9.2vw, 44px)}
+      h2{font-size:22px}
+      .lead{font-size:15px; line-height:1.75}
+      .kbd{display:none}
+
+      .right{gap:8px}
+      .btn{padding:11px 14px}
+      .btn.small{padding:9px 10px; font-size:12px}
+      .pill{font-size:11px; padding:7px 10px}
+
+      .selling{padding:12px}
+      .selling-actions,.hero-actions,.actions,.social{gap:10px}
+
+      .hero-actions .btn,
+      .selling-actions .btn,
+      .actions .btn,
+      .social .btn{ width:100%; justify-content:center; }
+
+      .filters{gap:8px}
+      .chip{padding:9px 10px; font-size:12px}
+
+      .mock-body{grid-template-columns:1fr}
+      .grid{gap:12px}
+      section{padding:38px 0}
+      .project-left,.project-right,.service,.note,.contact{padding:14px}
+      .bullets{font-size:13px}
+
+      .sheet-head{padding:14px}
+      .sheet-body{padding:14px}
+      .panel{padding:12px}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      html{scroll-behavior:auto}
+      *{transition:none !important; animation:none !important}
+      [data-reveal]{opacity:1 !important; transform:none !important}
+      .project[data-tilt="1"]{transform:none !important}
+      .modal .sheet{transform:none !important; opacity:1 !important}
+      body::before{display:none}
+      .spotlight{display:none}
+      .cursor, .cursor-dot{display:none}
+    }
+  /* Wipe: fade out progressivo dell'intero overlay mentre lo scarabocchio viene disegnato */
+.boot.wipe{
+  transition: opacity 1.2s cubic-bezier(.16,1,.3,1);
+
+  
+}
+
+/* ================================
+   Chunky cards + responsive tune
+   (override safe)
+================================== */
+
+:root{
+  --radius: 26px;                 /* cards più “piene” */
+  --card-pad: 22px;               /* padding standard */
+  --card-pad-lg: 26px;            /* padding più grande */
+  --card-gap: 16px;               /* spacing interno */
+}
+
+/* Card base: più “cicciotte” */
+.card{
+  border-radius: var(--radius);
+  box-shadow: 0 18px 52px rgba(0,0,0,.48);
+}
+
+/* HERO card / Selling */
+.hero-card{ padding: var(--card-pad); }
+.selling{ padding: 16px; }
+
+/* PROJECTS */
+.project-body{ min-height: 300px; } /* un pelo più alta */
+.project-left,
+.project-right{ padding: var(--card-pad); }
+
+.project h3{ font-size: 19px; }
+.project p{ font-size: 15px; line-height: 1.82; }
+.bullets{ font-size: 15px; line-height: 1.78; }
+.actions{ margin-top: 16px; }
+
+/* SERVICES cards */
+.service{
+  padding: var(--card-pad-lg);
+  min-height: 480px;
+  border-radius: calc(var(--radius) + 4px);
+}
+.service p{ font-size: 16px; line-height: 1.78; }
+.service .kpi{ padding: 16px; border-radius: 18px; }
+
+/* NOTES + CONTACT */
+.note{ padding: var(--card-pad); border-radius: var(--radius); }
+.contact{ padding: var(--card-pad); border-radius: var(--radius); }
+
+/* ================================
+   Responsive: tablet migliore
+================================== */
+
+/* tablet / piccoli laptop: layout più “respirato” */
+@media (max-width: 1100px){
+  .hero{ grid-template-columns: 1fr; gap: 16px; }
+  .orb-wrap{ right:-120px; top:74px; opacity:.70; }
+
+  /* note: 2 colonne invece di 3 (più leggibile) */
+  .note{ grid-column: span 6; }
+
+  /* project body: stacked più pulito */
+  .project-body{ grid-template-columns: 1fr; min-height: auto; }
+  .project-right{
+    border-left: none;
+    border-top: 1px solid var(--line2);
+  }
+}
+
+/* mobile: cards “cicciotte” ma non infinite */
+@media (max-width: 520px){
+  :root{
+    --card-pad: 16px;
+    --card-pad-lg: 18px;
+  }
+
+  .service{ min-height: auto; } /* evita servizi troppo alti */
+  .project-left, .project-right, .hero-card, .service, .note, .contact{
+    padding: var(--card-pad);
+  }
+
+  .project h3{ font-size: 18px; }
+  .service h3{ font-size: 22px; }
+}
+
+/* ================================
+   Carousel: più “nice” su touch
+================================== */
+.carousel-viewport{
+  padding: 20px 0;
+}
+.service-slide{ flex-basis: 92%; } /* più focus sulla card */
+@media (min-width: 980px){
+  .service-slide{ flex-basis: 46%; }
+}
+@media (min-width: 1260px){
+  .service-slide{ flex-basis: 38%; }
+}
+
+
+</style>
+
+  <!-- Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+
+    // Consent Mode (default deny) — dopo consenso cookie setta a "granted"
+    gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
+
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+
+    
+  </script>
+</head>
+
+<body>
+  <div id="boot" class="boot" aria-hidden="true">
+  <div id="bootBlur" class="boot-blur" aria-hidden="true"></div>
+  <canvas id="bootCanvas" class="boot-canvas" aria-hidden="true"></canvas>
+    <div class="boot-card" role="status" aria-live="polite" aria-label="Caricamento">
+      <div class="boot-top">
+        <span class="boot-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="18" height="18" rx="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M6.5 14.5L15.5 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <rect x="13.7" y="13.2" width="4" height="4" rx="1.6" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="boot-title">oakvx / boot</span>
+      </div>
+
+      <div class="boot-bar" aria-hidden="true"><i></i></div>
+      <div class="boot-lines" id="bootLines"></div>
+    </div>
+      <!-- wipe: “scarabocchio” che cancella il boot -->
+      <svg class="boot-wipe" id="bootWipeSvg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+  </defs>
+        <!-- stroke principale -->
+        <path id="bootWipePath"
+          d="M30,170 C140,40 260,260 380,130 C520,-20 620,240 740,120 C860,10 930,130 980,60"
+          fill="none" />
+        <!-- ghost stroke (spessore/realismo) -->
+        <path class="boot-wipe-ghost"
+          d="M40,190 C170,60 260,280 400,150 C520,20 640,250 770,140 C880,60 940,150 990,90"
+          fill="none" />
+      </svg>
+  </div>
+    <div class="bg-aurora" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-dots" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="spotlight" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <div class="nav" id="nav">
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Home">
+        <span class="brand-logo" aria-hidden="true">
+          <img src="./logo.png" alt="oakvx logo" width="14" height="14" style="display:block; object-fit:contain;">
+
+        </span>
+        oakvx
+      </a>
+
+      <nav class="links" aria-label="Sezioni">
+        <a href="#services" data-spy>Servizi</a>
+        <a href="#projects" data-spy>Progetti</a>
+        <a href="#focus" data-spy>2025</a>
+        <a href="#notes" data-spy>Build notes</a>
+        <a href="#contact" data-spy>Contatti</a>
+      </nav>
+
+      <div class="right">
+        <a class="btn small ghost" href="#" id="openPaletteMobile">Comandi <span class="kbd">Ctrl K</span></a>
+        <a class="btn small primary" href="#projects">Vedi progetti</a>
+      </div>
+    </div>
+  </div>
+
+  <header id="top">
+    <div class="orb-wrap" aria-hidden="true">
+      <div class="orb" id="orb">
+        <div class="orb-spin">
+          <!-- vertical rings -->
+          <span class="ring v" style="--i:0"></span>
+          <span class="ring v" style="--i:1"></span>
+          <span class="ring v" style="--i:2"></span>
+          <span class="ring v" style="--i:3"></span>
+          <span class="ring v" style="--i:4"></span>
+          <span class="ring v" style="--i:5"></span>
+          <span class="ring v" style="--i:6"></span>
+          <span class="ring v" style="--i:7"></span>
+          <span class="ring v" style="--i:8"></span>
+          <span class="ring v" style="--i:9"></span>
+
+          <!-- horizontal rings -->
+          <span class="ring h" style="--i:0"></span>
+          <span class="ring h" style="--i:1"></span>
+          <span class="ring h" style="--i:2"></span>
+          <span class="ring h" style="--i:3"></span>
+          <span class="ring h" style="--i:4"></span>
+          <span class="ring h" style="--i:5"></span>
+
+          <span class="spark"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="container hero">
+      <div data-reveal>
+        <div class="pill">Node.js • Product engineering</div>
+
+        <h1>Ciao, sono <b>oakvx!</b> Creo sistemi ed automazioni per processi complessi.</h1>
+
+        <p class="lead">
+          Sono uno <b>sviluppatore Node.js in Italia</b>. Creo automazioni e sistemi che trasformano richieste (chat / form / email)
+          in <b>azioni tracciate</b> e facili da gestire. Lavoro con regole chiare, log utili, job in background e monitoraggio.
+          Progetti: <b>synk</b> (assistente operativo) e <b>Δash</b> (gestionale modulare data-first).
+        </p>
+
+        <div class="selling" aria-label="Disponibilità">
+          <div class="selling-top">
+            <div class="selling-badge">
+              <span class="pulse" aria-hidden="true"></span>
+              <span>Disponibile ora</span>
+              <span style="opacity:.8;font-weight:900">:</span>
+              <span style="opacity:.9;font-weight:900">setup + personalizzazione Δash</span>
+            </div>
+            <span class="pill" style="text-transform:none; letter-spacing:-.01em">slot limitati</span>
+          </div>
+          <p>
+            Se vuoi rendere un processo più semplice (stati chiari, checklist, storico, report) oppure vuoi un assistente operativo in chat,
+            scrivimi con <b>contesto</b> e <b>obiettivo</b>.
+          </p>
+          <div class="selling-actions">
+            <a class="btn primary" href="#contact">Contattami</a>
+            <a class="btn" href="#projects">Vedi cosa costruisco</a>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn primary" href="#projects">Progetti</a>
+          <a class="btn" href="mailto:oakvx7@gmail.com?subject=Contatto%20da%20portfolio">Email</a>
+          <a class="btn" href="https://github.com/oakvx" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn" href="https://instagram.com/oakvx" target="_blank" rel="noreferrer">Instagram</a>
+          <a class="btn" href="https://www.tiktok.com/@oakvx.sh" target="_blank" rel="noreferrer">TikTok</a>
+        </div>
+      </div>
+
+      <aside class="card hero-card" aria-label="Sintesi" data-reveal>
+        <div class="kv"><b>Anno</b><span>2025</span></div>
+        <div class="kv"><b>synk</b><span>rilasciato</span></div>
+        <div class="kv"><b>Δash</b><span>rilasciato</span></div>
+        <div class="kv"><b>Focus</b><span>automazione + affidabilità</span></div>
+
+        <div class="meta-row" aria-label="Stato">
+          <span class="pill ok">synk: rilasciato</span>
+          <span class="pill ok">Δash: rilasciato</span>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="mock" aria-hidden="true">
+          <div class="mock-top">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="mock-title">systems / checklist</div>
+          </div>
+          <div class="mock-body">
+            <div class="block"><b>Esecuzioni sicure</b><span>anti-doppio invio + controlli</span></div>
+            <div class="block"><b>Audit log</b><span>chi ha fatto cosa, quando</span></div>
+            <div class="block"><b>Retry/backoff</b><span>dipendenze esterne “reggono”</span></div>
+            <div class="block"><b>Osservabilità</b><span>log + metriche + tracing</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SERVICES: carousel -->
+    <section id="services" data-reveal>
+      <div class="section-head">
+        <h2>Servizi</h2>
+        <p class="hint">
+          Ti aiuto a trasformare flussi manuali in sistemi più semplici: richieste in ingresso → regole → azioni → storico.
+        </p>
+      </div>
+
+      <div class="carousel" aria-label="Carosello servizi">
+        <button class="carousel-btn" id="servicesPrev" type="button" aria-label="Servizio precedente">‹</button>
+
+        <div class="carousel-viewport" id="servicesCarousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Servizi">
+          <div class="carousel-track">
+            <article class="card service service-slide" aria-label="Servizio: Backend stabile e tracciabile" data-tags="prod audit reliability">
+              <div class="project-top">
+                <div>
+                  <span class="pill ok">servizio • produzione</span>
+                  <h3>Backend stabile e tracciabile</h3>
+                </div>
+                <span class="pill">stabilità</span>
+              </div>
+
+              <p>
+                Se hai già un backend online (o quasi), lo rendo più <b>prevedibile</b>:
+                permessi chiari, log utili, azioni tracciate e lavori in background che reggono anche quando servizi esterni sono lenti.
+              </p>
+
+              <div class="kpi">
+                <b>Deliverable</b>
+                <span>
+                  Gap analysis + threat model leggero • ruoli/permessi (RBAC/ACL) • audit log “chi ha fatto cosa” •
+                  anti-duplicati (request key) • job queue con retry/backoff • OpenTelemetry • checklist release/rollback
+                </span>
+              </div>
+
+              <div class="service-meta">
+                <span class="tag">Node.js</span>
+                <span class="tag">PostgreSQL</span>
+                <span class="tag">RBAC/ACL</span>
+                <span class="tag">Audit log</span>
+                <span class="tag">Queue/Jobs</span>
+                <span class="tag">OpenTelemetry</span>
+              </div>
+
+              <div class="actions">
+                <a class="btn primary" href="mailto:oakvx7@gmail.com?subject=Richiesta%20Backend%20stabile%20%2B%20audit&body=Ciao%20oakvx%2C%0A%0AObiettivo%3A%20...%0AStack%3A%20...%0ADB%3A%20...%0AVolumi%2FSLA%3A%20...%0ACriticità%3A%20...%0ADeadline%3A%20...%0A">
+                  Richiedi preventivo
+                </a>
+                <a class="btn" href="#contact">Cosa includere</a>
+              </div>
+            </article>
+
+            <article class="card service service-slide" aria-label="Servizio: AI automation (assistente operativo)" data-tags="ai automation">
+              <div class="project-top">
+                <div>
+                  <span class="pill dev">servizio • automazione</span>
+                  <h3>AI automation (assistente operativo)</h3>
+                </div>
+                <span class="pill">AI tooling</span>
+              </div>
+
+              <p>
+                Automazioni “synk-style”: ricevo richieste (chat / form / email), capisco l’intento e le trasformo in azioni.
+                La parte “AI” propone, ma l’esecuzione passa da regole, validazioni e audit (azione → esito).
+              </p>
+
+              <div class="kpi">
+                <b>Deliverable</b>
+                <span>
+                  Adapter (email/DM/form/webhook) • intent router + tool selection • queue con retry/backoff •
+                  outbox/webhook • audit log (azione → esito) • guardrail (policy + schema validation) • test casi/anti-regressioni • MVP deployabile
+                </span>
+              </div>
+
+              <div class="service-meta">
+                <span class="tag">Node.js</span>
+                <span class="tag">LLM tools</span>
+                <span class="tag">Schema validation</span>
+                <span class="tag">Queue/Jobs</span>
+                <span class="tag">Webhooks</span>
+                <span class="tag">Audit</span>
+              </div>
+
+              <div class="actions">
+                <a class="btn primary" href="mailto:oakvx7@gmail.com?subject=Richiesta%20AI%20automation%20%2F%20Assistente%20operativo&body=Ciao%20oakvx%2C%0A%0AUse%20case%3A%20...%0AInput%20canali%3A%20(email%2FDM%2Fform%2F...)%0ATool%2Fintegrazioni%3A%20(calendar%2Fcrm%2Fdb%2F...)%0AVincoli%2Frischi%3A%20...%0ADeadline%3A%20...%0A">
+                  Parliamone
+                </a>
+                <a class="btn" href="#projects">Vedi progetti correlati</a>
+              </div>
+            </article>
+
+            <article class="card service service-slide" aria-label="Servizio: Δash (setup & personalizzazione)" data-tags="data product">
+              <div class="project-top">
+                <div>
+                  <span class="pill ok">servizio • prodotto</span>
+                  <h3>Δash: setup + personalizzazione</h3>
+                </div>
+                <span class="pill">data product</span>
+              </div>
+
+              <p>
+                <b>Δash</b> è un gestionale modulare per flussi operativi: anagrafiche, schede, stati, checklist, storico e report.
+                Si adatta al tuo dominio (non solo officine): workflow, campi personalizzati e template.
+              </p>
+
+              <div class="kpi">
+                <b>Deliverable</b>
+                <span>
+                  Setup ambiente (DB + backup) • import dati (CSV) • workflow stati/transizioni • campi custom •
+                  dashboard operativa • template/export • ruoli/permessi (opz.) • hosting + setup base
+                </span>
+              </div>
+
+              <div class="service-meta">
+                <span class="tag">Workflow</span>
+                <span class="tag">Stati</span>
+                <span class="tag">Campi custom</span>
+                <span class="tag">Storico</span>
+                <span class="tag">Dashboard</span>
+                <span class="tag">Data-first</span>
+              </div>
+
+              <div class="actions">
+                <a class="btn primary" href="mailto:oakvx7@gmail.com?subject=Richiesta%20Δash%20setup%20%2F%20personalizzazione&body=Ciao%20oakvx%2C%0A%0ADominio%3A%20...%0AUtenti%3A%20...%0AFlusso%20attuale%3A%20...%0AEntità%20da%20gestire%3A%20...%0AStati%20desiderati%3A%20...%0AImport%20dati%3A%20(s%C3%AC%2Fno)%0A">
+                  Richiedi setup
+                </a>
+                <a class="btn" href="#projects">Vedi Δash</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <button class="carousel-btn" id="servicesNext" type="button" aria-label="Servizio successivo">›</button>
+      </div>
+
+      <div class="carousel-dots" id="servicesDots" aria-label="Pagine servizi"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" data-reveal>
+      <div class="section-head">
+        <h2>Progetti</h2>
+        <p class="hint">Apri una card per vedere in modo chiaro: cosa risolve, come funziona e cosa c’è dopo.</p>
+      </div>
+
+      <div class="filters" aria-label="Filtri progetti">
+        <button class="chip active" type="button" data-filter="all">Tutti</button>
+        <button class="chip" type="button" data-filter="ai">AI automation</button>
+        <button class="chip" type="button" data-filter="data">Data product</button>
+        <button class="chip" type="button" data-filter="reliability">Reliability</button>
+      </div>
+
+      <div class="grid" id="projectsGrid">
+        <!-- synk -->
+        <article class="card project" data-open="synk" data-tilt="1" data-tags="ai reliability" aria-label="Apri synk" tabindex="0">
+          <div class="project-body">
+            <div class="project-left">
+              <div class="project-top">
+                <div>
+                  <span class="pill ok">rilasciato</span>
+                  <h3>synk — assistente operativo in chat (Node.js)</h3>
+                </div>
+                <span class="pill">WhatsApp + Calendar</span>
+              </div>
+
+              <p>
+                <b>synk</b> prende richieste in chat e le porta fino in fondo (senza caos).
+                Mostra <b>orari reali</b> dal calendario, ti fa scegliere lo slot in modo semplice,
+                lo <b>tiene fermo per qualche minuto</b> mentre confermi e poi crea l’evento.
+                Se arrivano messaggi duplicati o ravvicinati, synk li filtra e mantiene il flusso pulito.
+              </p>
+
+              <ul class="bullets" aria-label="Cosa ottieni con synk">
+                <li><b>Orari leggibili</b>: elenco compatto per fasce (mattina/pomeriggio/sera).</li>
+                <li><b>Slot in pausa</b>: una riserva temporanea evita doppie prenotazioni.</li>
+                <li><b>Promemoria e follow-up</b>: reminder prima dell’appuntamento + richiesta feedback dopo.</li>
+                <li><b>Privacy</b>: messaggio informativa e comando per cancellare la cronologia chat.</li>
+              </ul>
+
+              <div class="actions">
+                <a class="btn primary" href="#" data-detail="synk">Dettagli</a>
+                <a class="btn" href="#contact">Richiedi contesto</a>
+              </div>
+            </div>
+
+            <div class="project-right">
+              <div class="mock" aria-hidden="true">
+                <div class="mock-top">
+                  <div class="dots"><i></i><i></i><i></i></div>
+                  <div class="mock-title">synk / flow</div>
+                </div>
+                <div class="mock-body">
+                  <div class="block"><b>orari</b><span>calendario → lista chiara</span></div>
+                  <div class="block"><b>slot</b><span>riserva temporanea</span></div>
+                  <div class="block"><b>evento</b><span>crea + salva</span></div>
+                  <div class="block"><b>follow-up</b><span>reminder + feedback</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Δash -->
+        <article class="card project" data-open="dash" data-tilt="1" data-tags="data reliability" aria-label="Apri Δash" tabindex="0">
+          <div class="project-body">
+            <div class="project-left">
+              <div class="project-top">
+                <div>
+                  <span class="pill ok">rilasciato</span>
+                  <h3>Δash — gestionale modulare data-first</h3>
+                </div>
+                <span class="pill">Data product</span>
+                <span class="pill">Customizable</span>
+              </div>
+
+              <p>
+                <b>Δash</b> centralizza un flusso operativo: anagrafiche, schede, stati, checklist, storico e report.
+                Non è “solo per officine”: lo modelli sul tuo dominio (commesse, pratiche, interventi, task interni).
+                L’obiettivo è semplice: <b>sapere sempre</b> a che punto sono le cose e cosa manca.
+              </p>
+
+              <ul class="bullets" aria-label="Cosa ottieni con Δash">
+                <li><b>Workflow configurabile</b>: stati e passaggi che rispecchiano il processo reale.</li>
+                <li><b>Campi custom</b>: aggiungi info utili senza complicare la UI.</li>
+                <li><b>Storico</b>: puoi ricostruire cosa è successo e quando.</li>
+                <li><b>Export/template</b>: dati pronti per report e condivisione.</li>
+              </ul>
+
+              <div class="actions">
+                <a class="btn primary" href="#" data-detail="dash">Dettagli</a>
+                <a class="btn" href="#contact">Contatti</a>
+              </div>
+            </div>
+
+            <div class="project-right">
+              <div class="mock" aria-hidden="true">
+                <div class="mock-top">
+                  <div class="dots"><i></i><i></i><i></i></div>
+                  <div class="mock-title">Δash / modules</div>
+                </div>
+                <div class="mock-body">
+                  <div class="block"><b>entities</b><span>anagrafiche + schede</span></div>
+                  <div class="block"><b>workflow</b><span>stati + checklist</span></div>
+                  <div class="block"><b>dashboard</b><span>overview operativa</span></div>
+                  <div class="block"><b>export</b><span>report + template</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="updates" data-reveal>
+      <div class="section-head">
+        <h2>Ultimi aggiornamenti</h2>
+        <p class="hint">Feed live da GitHub (client-side) con cache locale: sempre attuale, senza tracking.</p>
+      </div>
+
+      <div class="grid" id="updatesGrid" aria-label="Aggiornamenti da GitHub">
+        <div class="card" style="grid-column: span 12; padding:16px">
+          <p class="hint" style="max-width:none">Caricamento aggiornamenti…</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="focus" data-reveal>
+      <div class="section-head">
+        <h2>2025</h2>
+        <p class="hint">Build (synk) e ship (Δash). Stesso standard: regole chiare, log utili, stati e deploy ripetibile.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card" style="grid-column: span 12; padding:16px">
+          <div class="stackline" style="margin-top:0">
+            <span class="tag"><b>Q1–Q2</b> Δash: modello dati → workflow → UI → export</span>
+            <span class="tag"><b>Q3–Q4</b> synk: orari → slot in pausa → evento → gestione</span>
+            <span class="tag">principio: osservabilità prima degli effetti</span>
+          </div>
+          <div style="height:10px"></div>
+          <p class="hint" style="max-width:none">
+            Sistemi debuggabili: stati chiari, audit log, controlli anti-duplicati e retry/backoff sulle dipendenze esterne.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="notes" data-reveal>
+      <div class="section-head">
+        <h2>Build notes</h2>
+        <p class="hint">Scelte ricorrenti che aumentano qualità senza rendere tutto fragile.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card note">
+          <h4>Moduli chiari</h4>
+          <p>Separazione netta: <b>API</b> → <b>servizi</b> → <b>data access</b>. Riduce coupling e rende più semplice crescere.</p>
+        </div>
+        <div class="card note">
+          <h4>Permessi e regole</h4>
+          <p>Ruoli e regole fanno parte del design. Se li aggiungi tardi, paghi con refactor e bug “strani”.</p>
+        </div>
+        <div class="card note">
+          <h4>Stati + log utili</h4>
+          <p>Un sistema serio rende visibili stati e motivi: cosa è successo, quando e perché. Debug ripetibile.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" data-reveal>
+      <div class="section-head">
+        <h2>Contatti</h2>
+        <p class="hint">Messaggi utili: obiettivo, vincoli, stack attuale, deadline, e cosa ti aspetti (fix, feature, audit, MVP).</p>
+      </div>
+
+      <div class="grid">
+        <div class="card contact">
+          <div>
+            <div class="pill" style="text-transform:none; letter-spacing:-.01em">oakvx7@gmail.com</div>
+            <p>
+              Se vuoi parlare di synk: canale, calendario/integrazioni e come vuoi gestire conferme/promemoria.
+              Se è Δash: entità, stati e cosa vuoi vedere in dashboard/report.
+            </p>
+          </div>
+          <div class="social">
+            <a class="btn primary" href="mailto:oakvx7@gmail.com?subject=Contatto%20da%20portfolio">Invia email</a>
+            <button class="btn" id="copyEmail" type="button">Copia email</button>
+            <a class="btn" href="https://github.com/oakvx" target="_blank" rel="noreferrer">GitHub</a>
+            <a class="btn" href="https://instagram.com/oakvx" target="_blank" rel="noreferrer">Instagram</a>
+            <a class="btn" href="https://www.tiktok.com/@oakvx.sh" target="_blank" rel="noreferrer">TikTok</a>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="footer-row">
+          <div>© 2026 oakvx — progetti 2025: synk / Δash</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <a class="btn small ghost" href="#" id="openPalette2">Comandi <span class="kbd">Ctrl K</span></a>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- FAB -->
+  <div class="fab hide" id="fab">
+    <button class="btn" id="scrollTopBtn" type="button" aria-label="Torna su">↑</button>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="palette" id="palette" aria-hidden="true">
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-head">
+        <input id="paletteInput" aria-label="Cerca comandi" placeholder="Cerca: progetti, contatti, copia email…" autocomplete="off" />
+        <span class="kbd">Esc</span>
+      </div>
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </div>
+
+  <!-- Project Drawer -->
+  <div class="modal" id="projectModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Dettaglio progetto" tabindex="-1">
+      <div class="sheet-head">
+        <div>
+          <div class="pill" id="modalPill"></div>
+          <h3 id="modalTitle"></h3>
+        </div>
+        <button class="btn small" id="closeModal" type="button">Chiudi</button>
+      </div>
+      <div class="sheet-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" aria-live="polite"></div>
+
+  <script>
+    (function(){
+      try{
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const $ = (s, r=document) => r.querySelector(s);
+        const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+        const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+        // intro reveal: scribble + hole wipe (premium)
+        (function initIntroReveal(){
+          const reveal = document.getElementById("reveal");
+          const svg = document.getElementById("revealSvg");
+          const path = document.getElementById("revealPath");
+          if (!reveal || !svg || !path) return;
+
+          // se reduce motion o già visto (session), skippa
+          if (reduceMotion || sessionStorage.getItem("introDone") === "1"){
+            reveal.remove();
+            return;
+          }
+
+          reveal.removeAttribute("aria-hidden");
+
+          const vb = svg.viewBox.baseVal;
+          const len = path.getTotalLength();
+
+          // stroke draw
+          path.style.strokeDasharray = String(len);
+          path.style.strokeDashoffset = String(len);
+
+          const D = 980; // ms (secco, apple-ish)
+          const t0 = performance.now();
+
+          const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+
+          function setHole(xpx, ypx, rpx){
+            reveal.style.setProperty("--rx", xpx.toFixed(1) + "px");
+            reveal.style.setProperty("--ry", ypx.toFixed(1) + "px");
+            reveal.style.setProperty("--rr", rpx.toFixed(1) + "px");
+          }
+
+          function tick(now){
+            const t = clamp((now - t0) / D, 0, 1);
+            const e = easeOut(t);
+
+            // punto lungo il path
+            const p = path.getPointAtLength(len * e);
+            const rect = svg.getBoundingClientRect();
+
+            // mappa coordinate svg -> px viewport
+            const x = rect.left + (p.x / vb.width) * rect.width;
+            const y = rect.top  + (p.y / vb.height) * rect.height;
+
+            // raggio cresce fino a “spaccare” l’overlay
+            const r = 90 + e * Math.max(window.innerWidth, window.innerHeight) * 1.25;
+
+            setHole(x, y, r);
+
+            // disegna lo scarabocchio
+            path.style.strokeDashoffset = String(len * (1 - e));
+
+            if (t < 1){
+              requestAnimationFrame(tick);
+            } else {
+              // chiudi: overlay via
+              sessionStorage.setItem("introDone", "1");
+              reveal.classList.add("done");
+              setTimeout(() => reveal.remove(), 420);
+            }
+          }
+
+          requestAnimationFrame(tick);
+        })();
+
+        // boot overlay
+        (function initBoot(){
+          const boot = document.getElementById("boot");
+          if (!boot) return;
+
+          const linesEl = document.getElementById("bootLines");
+          const lines = [
+            "init: ui",
+            "init: motion guards",
+            "init: fonts",
+            "init: interactions",
+            "ready"
+          ];
+
+          boot.removeAttribute("aria-hidden");
+
+          let i = 0;
+          (function writeLine(){
+            if (!linesEl) return;
+            if (i >= lines.length) return;
+            const div = document.createElement("div");
+            div.textContent = lines[i++];
+            linesEl.appendChild(div);
+            setTimeout(writeLine, 130);
+          })();
+
+          const MIN = 650;
+          const start = performance.now();
+
+          function done(){
+            const elapsed = performance.now() - start;
+            const wait = Math.max(0, MIN - elapsed);
+
+            setTimeout(() => {
+              // fallback: se motion ridotta, niente effetti
+              if (reduceMotion){
+                boot.classList.add("hide");
+                setTimeout(() => boot.remove(), 520);
+                return;
+              }
+
+              const svg = document.getElementById("bootWipeSvg");
+              const path = document.getElementById("bootWipePath");
+              const ghost = svg ? svg.querySelector(".boot-wipe-ghost") : null;
+
+              if (!svg || !path){
+                boot.classList.add("hide");
+                setTimeout(() => boot.remove(), 520);
+                return;
+              }
+
+              boot.classList.add("wipe");
+
+              const blur = document.getElementById("bootBlur");
+              if (!blur){
+                boot.classList.add("hide");
+                setTimeout(() => boot.remove(), 520);
+                return;
+              }
+
+
+              if (!svg || !path){
+                boot.classList.add("hide");
+                setTimeout(() => boot.remove(), 520);
+                return;
+              }
+
+              // failsafe
+              setTimeout(() => boot?.remove?.(), 3200);
+
+              // === Path FULL-SCREEN (generato SOLO quando parte il wipe) ===
+              // viewBox fisso ma path “overscan” per attraversare tutto il viewport
+              const W = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0), H = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+              svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+              const pad = 140; // overscan fuori schermo
+              const ys = [0.02, 0.16, 0.30, 0.44, 0.58, 0.72, 0.86, 0.98];
+              const pts = ys.map((yf, i) => {
+                const x = (i % 2 === 0) ? (-pad) : (W + pad);
+                return `${x},${H * yf}`;
+              });
+              const dMain = `M ${pts[0]} ` + pts.slice(1).map(p => `L ${p}`).join(" ");
+
+              path.setAttribute("d", dMain);
+
+              if (ghost){
+                const dGhost = [
+                  `M ${-pad+20},${H*0.12}`,
+                  `L ${W+pad-10},${H*0.28}`,
+                  `L ${-pad+30},${H*0.44}`,
+                  `L ${W+pad-20},${H*0.60}`,
+                  `L ${-pad+35},${H*0.76}`,
+                  `L ${W+pad-30},${H*0.94}`
+                ].join(" ");
+                ghost.setAttribute("d", dGhost);
+              }
+
+              const vb = svg.viewBox.baseVal;
+              const len = path.getTotalLength();
+
+              // stroke visivi (bisciolina)
+              path.style.strokeDasharray = String(len);
+              path.style.strokeDashoffset = String(len);
+
+              let glen = 0;
+              if (ghost){
+                glen = ghost.getTotalLength();
+                ghost.style.strokeDasharray = String(glen);
+                ghost.style.strokeDashoffset = String(glen);
+              }
+
+              const rect = () => svg.getBoundingClientRect();
+              const holes = [];
+
+              // gomma più piccola (transizione più evidente)
+              const ERASER_PX = Math.max(70, Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.14));
+
+              // raggio "stampata" della mask: include feather per un blur più evidente
+              // transizione più visibile: buco pieno più piccolo, sfumatura più ampia
+              const MASK_R  = Math.round(ERASER_PX * 1.45);
+              const HARD_R  = Math.round(ERASER_PX * 0.72);  // buco pieno (più piccolo)
+              const SOFT_R1 = Math.round(ERASER_PX * 0.95);  // inizio feather
+              const SOFT_R2 = Math.round(ERASER_PX * 1.18);  // feather più scuro
+
+              // distanza tra stampate lungo il segmento (troppo alta = "buchi")
+              const STEP_PX = Math.max(10, Math.round(ERASER_PX * 0.45));
+
+              const FINAL_R = Math.max(window.innerWidth, window.innerHeight) * 1.35;
+
+              let lastX = null, lastY = null;
+              let prevX = null, prevY = null;
+
+              function pushHole(x, y){
+                x = Math.round(x);
+                y = Math.round(y);
+
+                if (lastX !== null){
+                  const dx = x - lastX, dy = y - lastY;
+                  if ((dx*dx + dy*dy) < (STEP_PX * STEP_PX)) return;
+                }
+
+                lastX = x; lastY = y;
+                holes.push({ x, y });
+
+                // safety: evita liste infinite se qualcosa va storto
+                if (holes.length > 900) holes.splice(0, holes.length - 900);
+              }
+
+              function stampTo(x, y){
+                if (prevX === null){
+                  prevX = x; prevY = y;
+                  pushHole(x, y);
+                  return;
+                }
+
+                const dx = x - prevX, dy = y - prevY;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist <= 0.001){
+                  pushHole(x, y);
+                  return;
+                }
+
+                // interpola: niente gap anche se il punto "salta" (frame drop / path veloce)
+                const steps = Math.ceil(dist / (STEP_PX * 0.9));
+                for (let i = 1; i <= steps; i++){
+                  const t = i / steps;
+                  pushHole(prevX + dx * t, prevY + dy * t);
+                }
+
+                prevX = x; prevY = y;
+              }
+
+              function setMaskComposite(layerCount){
+                const n = Math.max(0, layerCount - 1);
+
+                // per 1 solo layer non serve compositing
+                if (n === 0){
+                  blur.style.webkitMaskComposite = "source-over";
+                  blur.style.maskComposite = "add";
+                  return;
+                }
+
+                // IMPORTANTISSIMO: lista lunga N-1 (Chromium/WebKit)
+                blur.style.webkitMaskComposite = Array(n).fill("source-in").join(", ");
+                blur.style.maskComposite = Array(n).fill("intersect").join(", ");
+              }
+
+              function buildMask(extraFinal = false){
+                const base = "linear-gradient(#000 0 0)";
+
+                // stop più “grassi” = meno artefatti / meno micro-buchi
+                const grads = holes.map(h =>
+                  `radial-gradient(circle ${MASK_R}px at ${h.x}px ${h.y}px, transparent 0 ${HARD_R}px, rgba(0,0,0,.25) ${SOFT_R1}px, rgba(0,0,0,.85) ${SOFT_R2}px, #000 ${MASK_R}px)`
+                );
+
+                if (extraFinal){
+                  // finale: cerchio enorme (meglio centrato sotto, ma qui lasciamo il tuo lastX/lastY)
+                  grads.push(
+                    `radial-gradient(circle ${Math.round(FINAL_R)}px at ${Math.round(lastX ?? window.innerWidth/2)}px ${Math.round(lastY ?? window.innerHeight/2)}px, transparent 0 78%, rgba(0,0,0,.25) 86%, rgba(0,0,0,.85) 93%, #000 100%)`
+                  );
+                }
+
+                const layerCount = 1 + grads.length;
+                setMaskComposite(layerCount);
+
+                return [base, ...grads].join(",");
+              }
+
+              // reset mask: tutto blur visibile
+              blur.style.setProperty("--bootMask", "linear-gradient(#000 0 0)");
+
+              const D = 1350;
+              const t0 = performance.now();
+              const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+
+              function tick(now){
+                const t = clamp((now - t0) / D, 0, 1);
+                const e = easeOut(t);
+
+                // punto sul path
+                const p = path.getPointAtLength(len * e);
+                const rc = rect();
+
+                // SVG -> viewport px
+                const x = rc.left + (p.x / vb.width) * rc.width;
+                const y = rc.top  + (p.y / vb.height) * rc.height;
+
+                // accumula scia gomma
+                stampTo(x, y);
+                blur.style.setProperty("--bootMask", buildMask(false));
+
+                // disegna la bisciolina (solo decorativa)
+                path.style.strokeDashoffset = String(len * (1 - e));
+                if (ghost) ghost.style.strokeDashoffset = String(glen * (1 - e));
+
+                if (t < 1){
+                  requestAnimationFrame(tick);
+                } else {
+                  // alla fine apri tutto + rimuovi overlay
+                  // 1) accumula finale
+                  blur.style.setProperty("--bootMask", buildMask(true));
+
+                  // 2) kill-switch: togli blur totalmente (anche se mask fa la matta su un device)
+                  blur.style.webkitMaskImage = "none";
+                  blur.style.maskImage = "none";
+                  blur.style.opacity = "0";
+
+                  boot.classList.add("hide");
+                  setTimeout(() => boot.remove(), 420);
+                }
+              }
+
+              requestAnimationFrame(tick);
+
+
+
+            }, wait);
+          }
+
+          Promise.allSettled([
+            (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(),
+            new Promise(res => window.addEventListener("load", res, { once:true }))
+          ]).then(done);
+        })();
+
+        // scroll progress
+        (function initScrollProgress(){
+          const bar = document.getElementById("scrollProgress");
+          if (!bar) return;
+
+          function update(){
+            const doc = document.documentElement;
+            const max = (doc.scrollHeight - doc.clientHeight) || 1;
+            const p = (window.scrollY || 0) / max;
+            bar.style.width = (p * 100).toFixed(2) + "%";
+          }
+
+          window.addEventListener("scroll", update, { passive:true });
+          window.addEventListener("resize", update);
+          update();
+        })();
+
+        // orb pointer parallax
+        (function initOrb(){
+          if (reduceMotion) return;
+
+          const orb = document.getElementById("orb");
+          if (!orb) return;
+
+          let rx = 18, ry = -22;
+          const set = () => {
+            orb.style.setProperty("--orbRx", rx.toFixed(2) + "deg");
+            orb.style.setProperty("--orbRy", ry.toFixed(2) + "deg");
+          };
+          set();
+
+          window.addEventListener("pointermove", (e) => {
+            const x = (e.clientX / window.innerWidth) * 2 - 1;
+            const y = (e.clientY / window.innerHeight) * 2 - 1;
+            rx = 16 + (-y) * 6;
+            ry = -22 + (x) * 10;
+            set();
+          }, { passive:true });
+        })();
+
+        // toast
+        const toastEl = $("#toast");
+        let toastT = null;
+        function toast(msg){
+          clearTimeout(toastT);
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          toastT = setTimeout(() => toastEl.classList.remove("show"), 1400);
+        }
+
+        // copy email
+        $("#copyEmail")?.addEventListener("click", async () => {
+          try{
+            await navigator.clipboard.writeText("oakvx7@gmail.com");
+            toast("Email copiata");
+          }catch{
+            toast("Clipboard non disponibile");
+          }
+        });
+
+        // reveal on scroll
+        (function initReveal(){
+          if (reduceMotion) {
+            $$("[data-reveal]").forEach(el => el.classList.add("is-visible"));
+            return;
+          }
+          const io = new IntersectionObserver((entries) => {
+            for (const e of entries){
+              if (e.isIntersecting){
+                e.target.classList.add("is-visible");
+                io.unobserve(e.target);
+              }
+            }
+          }, { threshold: 0.12 });
+          $$("[data-reveal]").forEach(el => io.observe(el));
+        })();
+        // card reveal gestito più sotto (versione estesa)
+
+        // card reveal (projects/services/notes/contact) + stagger
+        (function initCardReveal(){
+          const els = $$(".project, .service, .note, .contact, .hero-card, .selling");
+          if (!els.length) return;
+
+          els.forEach(el => el.setAttribute("data-anim","1"));
+
+          if (reduceMotion){
+            els.forEach(el => el.classList.add("is-visible"));
+            return;
+          }
+
+          const io = new IntersectionObserver((entries) => {
+            for (const e of entries){
+              if (!e.isIntersecting) continue;
+
+              const el = e.target;
+
+              const group =
+                el.closest("#projectsGrid") ||
+                el.closest(".carousel-track") ||
+                el.closest("#notes .grid") ||
+                el.closest("#contact .grid") ||
+                el.parentElement;
+
+              const siblings = group ? Array.from(group.querySelectorAll("[data-anim='1']")) : [];
+              const idx = Math.max(0, siblings.indexOf(el));
+
+              el.style.setProperty("--d", (idx * 70) + "ms");
+              el.classList.add("is-visible");
+              io.unobserve(el);
+            }
+          }, { threshold: 0.14 });
+
+          els.forEach(el => io.observe(el));
+        })();
+
+        // scrollspy
+        (function initSpy(){
+          const links = $$("[data-spy]");
+          const map = new Map();
+          links.forEach(a => map.set(a.getAttribute("href"), a));
+
+          const sections = ["#services","#projects","#focus","#notes","#contact"]
+            .map(id => $(id))
+            .filter(Boolean);
+
+          const io = new IntersectionObserver((entries) => {
+            let best = null;
+            for (const e of entries){
+              if (!e.isIntersecting) continue;
+              if (!best || e.intersectionRatio > best.intersectionRatio) best = e;
+            }
+            if (!best) return;
+            links.forEach(a => a.classList.remove("active"));
+            const id = "#" + best.target.id;
+            map.get(id)?.classList.add("active");
+          }, { threshold: [0.2,0.35,0.5,0.65] });
+
+          sections.forEach(s => io.observe(s));
+        })();
+
+        // FAB show/hide + scroll top
+        const fab = $("#fab");
+        const topBtn = $("#scrollTopBtn");
+        function onScroll(){
+          const y = window.scrollY || 0;
+          if (y > 600) fab?.classList.remove("hide");
+          else fab?.classList.add("hide");
+        }
+        window.addEventListener("scroll", onScroll, { passive:true });
+        onScroll();
+        topBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
+
+        // pointer FX (cursor + spotlight)
+        (function initPointerFX(){
+          if (reduceMotion) return;
+
+          const root = document.documentElement;
+          const cursor = $("#cursor");
+          const dot = $("#cursorDot");
+          if (!cursor || !dot) return;
+
+          let mx = window.innerWidth * 0.5, my = window.innerHeight * 0.2;
+          let cx = mx, cy = my;
+          let dx = mx, dy = my;
+
+          function setVars(){
+            root.style.setProperty("--mx", mx + "px");
+            root.style.setProperty("--my", my + "px");
+
+            // extra spotlights (offset dal puntatore)
+            root.style.setProperty("--mx2", (mx + 220) + "px");
+            root.style.setProperty("--my2", (my + 140) + "px");
+            root.style.setProperty("--mx3", (mx - 260) + "px");
+            root.style.setProperty("--my3", (my - 180) + "px");
+          }
+
+          window.addEventListener("pointermove", (e) => {
+            mx = e.clientX; my = e.clientY;
+            setVars();
+          }, { passive:true });
+
+          const hoverSel = "a, button, .btn, .project, [role='button']";
+          document.addEventListener("pointerover", (e) => {
+            if (e.target && e.target.closest && e.target.closest(hoverSel)) cursor.classList.add("is-hover");
+          });
+          document.addEventListener("pointerout", (e) => {
+            if (e.target && e.target.closest && e.target.closest(hoverSel)) cursor.classList.remove("is-hover");
+          });
+
+          let running = true;
+          let rafId = 0;
+
+          function tick(){
+            if (!running) { rafId = 0; return; }
+            cx += (mx - cx) * 0.18;
+            cy += (my - cy) * 0.18;
+            dx += (mx - dx) * 0.38;
+            dy += (my - dy) * 0.38;
+
+            cursor.style.transform = `translate3d(${cx - 17}px, ${cy - 17}px, 0)`;
+            dot.style.transform = `translate3d(${dx - 3.5}px, ${dy - 3.5}px, 0)`;
+
+            rafId = requestAnimationFrame(tick);
+          }
+
+          function start(){ if (!rafId) rafId = requestAnimationFrame(tick); }
+
+          document.addEventListener("visibilitychange", () => {
+            running = !document.hidden;
+            if (running) start();
+          });
+
+          setVars();
+          start();
+        })();
+
+        // tilt cards
+        (function initTilt(){
+          if (reduceMotion) return;
+          const cards = $$("[data-tilt='1']");
+          const MAX_DEG = 6;
+          const MAX_TY = 6;
+
+          for (const card of cards){
+            let raf = 0;
+
+            function update(e){
+              const r = card.getBoundingClientRect();
+              const px = ((e.clientX - r.left) / r.width) * 100;
+              const py = ((e.clientY - r.top) / r.height) * 100;
+              card.style.setProperty("--lx", px.toFixed(2) + "%");
+              card.style.setProperty("--ly", py.toFixed(2) + "%");
+
+              const cx = r.left + r.width/2;
+              const cy = r.top + r.height/2;
+              const dx = (e.clientX - cx) / (r.width/2);
+              const dy = (e.clientY - cy) / (r.height/2);
+
+              const ry = clamp(dx * MAX_DEG, -MAX_DEG, MAX_DEG);
+              const rx = clamp(-dy * MAX_DEG, -MAX_DEG, MAX_DEG);
+              const ty = clamp(-dy * MAX_TY, -MAX_TY, MAX_TY);
+
+              card.style.setProperty("--rx", rx.toFixed(2) + "deg");
+              card.style.setProperty("--ry", ry.toFixed(2) + "deg");
+              card.style.setProperty("--ty", ty.toFixed(2) + "px");
+            }
+
+            card.addEventListener("pointermove", (e) => {
+              cancelAnimationFrame(raf);
+              raf = requestAnimationFrame(() => update(e));
+            });
+            card.addEventListener("pointerleave", () => {
+              card.style.setProperty("--lx", "50%");
+              card.style.setProperty("--ly", "50%");
+              card.style.setProperty("--rx", "0deg");
+              card.style.setProperty("--ry", "0deg");
+              card.style.setProperty("--ty", "0px");
+            });
+          }
+        })();
+
+        // filters
+        (function initFilters(){
+          const chips = $$(".chip[data-filter]");
+          const cards = $$("#projectsGrid .project");
+          function setActive(filter){
+            chips.forEach(c => c.classList.toggle("active", c.dataset.filter === filter));
+            cards.forEach(card => {
+              const tags = (card.dataset.tags || "").split(/\s+/).filter(Boolean);
+              const show = filter === "all" || tags.includes(filter);
+              card.style.display = show ? "" : "none";
+            });
+          }
+          chips.forEach(c => c.addEventListener("click", () => setActive(c.dataset.filter)));
+        })();
+
+                // services carousel controls (Apple-ish)
+        (function initServicesCarousel(){
+          const viewport = document.getElementById("servicesCarousel");
+          const prev = document.getElementById("servicesPrev");
+          const next = document.getElementById("servicesNext");
+          if (!viewport || !prev || !next) return;
+
+          const track = viewport.querySelector(".carousel-track");
+          if (!track) return;
+
+          const dotsWrap = document.getElementById("servicesDots");
+          const slides = () => Array.from(track.querySelectorAll(".service-slide"));
+
+          const nearestIndex = () => {
+            const ss = slides();
+            if (!ss.length) return 0;
+
+            const x = viewport.scrollLeft + viewport.clientWidth / 2;
+            let best = 0;
+            let bestDist = Infinity;
+
+            ss.forEach((s, i) => {
+              const center = s.offsetLeft + s.offsetWidth / 2;
+              const d = Math.abs(center - x);
+              if (d < bestDist) { bestDist = d; best = i; }
+            });
+
+            return best;
+          };
+
+          const scrollLeftFor = (el) => {
+            const x = el.offsetLeft - (viewport.clientWidth - el.offsetWidth) / 2;
+            return Math.max(0, x);
+          };
+
+          const setActive = (idx) => {
+            const ss = slides();
+            ss.forEach((s, i) => s.classList.toggle("is-active", i === idx));
+
+            if (dotsWrap){
+              const dots = Array.from(dotsWrap.querySelectorAll(".carousel-dot"));
+              dots.forEach((d, i) => d.setAttribute("aria-current", i === idx ? "true" : "false"));
+            }
+          };
+
+          const scrollToIndex = (i) => {
+            const ss = slides();
+            if (!ss.length) return;
+
+            const n = ss.length;
+            const idx = ((i % n) + n) % n;
+
+            viewport.scrollTo({
+              left: scrollLeftFor(ss[idx]),
+              behavior: reduceMotion ? "auto" : "smooth"
+            });
+
+            setActive(idx);
+          };
+
+          const buildDots = () => {
+            if (!dotsWrap) return;
+            const ss = slides();
+            dotsWrap.innerHTML = "";
+            ss.forEach((_, i) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "carousel-dot";
+              b.setAttribute("aria-label", `Vai al servizio ${i + 1}`);
+              b.addEventListener("click", () => scrollToIndex(i));
+              dotsWrap.appendChild(b);
+            });
+          };
+
+          buildDots();
+
+          // sync active on scroll (raf-throttled)
+          let raf = 0;
+          const sync = () => setActive(nearestIndex());
+          const onScroll = () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => { raf = 0; sync(); });
+          };
+          viewport.addEventListener("scroll", onScroll, { passive:true });
+          window.addEventListener("resize", () => { buildDots(); sync(); }, { passive:true });
+
+          prev.addEventListener("click", () => scrollToIndex(nearestIndex() - 1));
+          next.addEventListener("click", () => scrollToIndex(nearestIndex() + 1));
+
+          viewport.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") { e.preventDefault(); scrollToIndex(nearestIndex() - 1); }
+            if (e.key === "ArrowRight") { e.preventDefault(); scrollToIndex(nearestIndex() + 1); }
+          });
+
+          // drag-to-scroll (desktop "swipe" style)
+          let dragging = false;
+          let startX = 0;
+          let startLeft = 0;
+          let pid = null;
+
+          viewport.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0) return;
+            if (e.target.closest("a,button,input,textarea,select,label")) return;
+
+            dragging = true;
+            pid = e.pointerId;
+            startX = e.clientX;
+            startLeft = viewport.scrollLeft;
+
+            viewport.classList.add("dragging");
+            try { viewport.setPointerCapture(pid); } catch (_) {}
+          });
+
+          viewport.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - startX;
+            viewport.scrollLeft = startLeft - dx;
+          });
+
+          const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            viewport.classList.remove("dragging");
+            try { if (pid !== null) viewport.releasePointerCapture(pid); } catch (_) {}
+            pid = null;
+
+            // snap to nearest card
+            if (reduceMotion) sync();
+            else scrollToIndex(nearestIndex());
+          };
+
+          viewport.addEventListener("pointerup", endDrag);
+          viewport.addEventListener("pointercancel", endDrag);
+
+          // init
+          sync();
+        })();
+
+        // updates: GitHub feed (cache + fallback)
+        (function initGitHubUpdates(){
+          const grid = document.getElementById("updatesGrid");
+          if (!grid) return;
+
+          const USER = "oakvx";
+          const PER_PAGE = 6;
+          const KEY = "gh_repos_cache_v1";
+          const TTL = 60 * 60 * 1000; // 1h
+
+          const escapeHtml = (s="") =>
+            String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+          function render(repos){
+            if (!Array.isArray(repos) || repos.length === 0){
+              grid.innerHTML = `
+                <div class="card" style="grid-column: span 12; padding:16px">
+                  <p class="hint" style="max-width:none">Nessun aggiornamento disponibile al momento.</p>
+                </div>`;
+              return;
+            }
+
+            grid.innerHTML = repos.map(r => {
+              const name = escapeHtml(r.name || "repo");
+              const desc = escapeHtml(r.description || "—");
+              const url  = escapeHtml(r.html_url || "#");
+              const lang = escapeHtml(r.language || "n/a");
+              const stars = Number(r.stargazers_count || 0);
+              const pushed = r.pushed_at ? new Date(r.pushed_at) : null;
+              const pushedIt = pushed ? pushed.toLocaleDateString("it-IT", { year:"numeric", month:"short", day:"2-digit" }) : "—";
+
+              return `
+                <article class="card repo" aria-label="Repository ${name}">
+                  <h4><a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a></h4>
+                  <p>${desc}</p>
+                  <div class="repo-meta">
+                    <span>lang: ${lang}</span>
+                    <span>★ ${stars}</span>
+                    <span>push: ${pushedIt}</span>
+                  </div>
+                </article>
+              `;
+            }).join("");
+          }
+
+          // cache read
+          try{
+            const raw = localStorage.getItem(KEY);
+            if (raw){
+              const cached = JSON.parse(raw);
+              if (cached && cached.t && (Date.now() - cached.t) < TTL && Array.isArray(cached.data)){
+                render(cached.data);
+              }
+            }
+          }catch(_){}
+
+          // network fetch (con timeout)
+          const ctrl = new AbortController();
+          const to = setTimeout(() => ctrl.abort(), 4500);
+
+          fetch(`https://api.github.com/users/${encodeURIComponent(USER)}/repos?sort=updated&per_page=${PER_PAGE}`, {
+            signal: ctrl.signal,
+            headers: { "Accept": "application/vnd.github+json" }
+          })
+          .then(r => r.ok ? r.json() : Promise.reject(new Error("GitHub HTTP " + r.status)))
+          .then(data => {
+            // filtra fork e roba “rumorosa” se vuoi
+            const repos = (Array.isArray(data) ? data : [])
+              .filter(x => x && !x.fork)
+              .slice(0, PER_PAGE);
+
+            render(repos);
+
+            try{
+              localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), data: repos }));
+            }catch(_){}
+          })
+          .catch(() => {
+            // se cache c'era, ok; altrimenti fallback UI
+            if (!grid.querySelector(".repo")){
+              grid.innerHTML = `
+                <div class="card" style="grid-column: span 12; padding:16px">
+                  <p class="hint" style="max-width:none">Aggiornamenti non disponibili (offline o rate limit). Riprova più tardi.</p>
+                </div>`;
+            }
+          })
+          .finally(() => clearTimeout(to));
+        })();
+
+        // focus trap helper
+        function trapFocus(container){
+          const sel = [
+            "a[href]", "button:not([disabled])", "input:not([disabled])",
+            "select:not([disabled])", "textarea:not([disabled])",
+            "[tabindex]:not([tabindex='-1'])"
+          ].join(",");
+
+          function onKeydown(e){
+            if (e.key !== "Tab") return;
+            const items = Array.from(container.querySelectorAll(sel)).filter(el => el.offsetParent !== null);
+            if (!items.length) return;
+
+            const first = items[0];
+            const last  = items[items.length - 1];
+
+            if (e.shiftKey && document.activeElement === first){
+              e.preventDefault(); last.focus();
+            } else if (!e.shiftKey && document.activeElement === last){
+              e.preventDefault(); first.focus();
+            }
+          }
+
+          container.addEventListener("keydown", onKeydown);
+          return () => container.removeEventListener("keydown", onKeydown);
+        }
+
+        // PROJECT DATA (schede modal)
+        const PROJECTS = {
+          synk: {
+            pill: { cls: "pill ok", text: "rilasciato • 2026" },
+            title: "synk — assistente operativo in chat (Node.js)",
+            problem:
+              "Prenotazioni in chat = caos: orari non aggiornati, doppie richieste, utenti che cambiano idea a metà e integrazioni esterne che ogni tanto non rispondono.",
+            solution:
+              "synk rende la conversazione una procedura guidata: propone orari reali, mette lo slot “in pausa” mentre confermi, crea l’evento e salva tutto. Se arrivano messaggi duplicati o ravvicinati, li filtra e mantiene il flusso pulito.",
+            details: [
+              "Disponibilità leggibile: lista compatta per fasce (mattina/pomeriggio/sera) basata su calendario.",
+              "Slot protetto: quando scegli un orario, synk lo riserva per pochi minuti per evitare conflitti.",
+              "Conferme e gestione: può chiedere una conferma finale e gestisce spostamenti/annulli senza confusione.",
+              "Privacy e follow-up: informativa, comando per cancellare dati chat, promemoria e richiesta feedback."
+            ],
+            features: [
+              "Orari reali via Calendar free/busy",
+              "Riserva temporanea dello slot",
+              "Filtro messaggi duplicati",
+              "IT/EN (scelta automatica)",
+              "Promemoria + richiesta feedback",
+              "Privacy: “privacy” / “cancella dati”"
+            ],
+            roadmap: [
+              "Dashboard admin (stato conversazioni + prenotazioni)",
+              "Integrazioni extra (CRM, pagamenti, ecc.)",
+              "Metriche e tracing end-to-end",
+              "Multi-canale oltre WhatsApp"
+            ],
+            arch: `chat (WhatsApp)
+  -> parsing + stato conversazione
+  -> calendario (free/busy)
+  -> slot in pausa (scadenza breve)
+  -> crea evento + salva prenotazione
+  -> promemoria + feedback`,
+            stack: ["Node.js", "WhatsApp", "Google Calendar", "State machine", "Queue/Jobs", "Audit log"]
+          },
+
+          dash: {
+            pill: { cls: "pill ok", text: "rilasciato • 2025" },
+            title: "Δash — gestionale modulare data-first",
+            problem:
+              "Quando i dati sono sparsi (note, fogli, chat), il lavoro rallenta: non sai a che punto sono le cose, cosa manca e chi ha fatto cosa.",
+            solution:
+              "Δash centralizza il flusso: anagrafiche, schede, stati, checklist, storico e report. Si adatta al dominio (non solo officine): puoi modellare entità e passaggi in base al processo reale.",
+            details: [
+              "Workflow chiaro: stati e transizioni che rispecchiano come lavori davvero.",
+              "Campi personalizzati: aggiungi informazioni senza distruggere l’interfaccia.",
+              "Storico consultabile: ricostruisci cosa è successo e quando.",
+              "Export e template: dati pronti per reportistica e condivisione."
+            ],
+            features: [
+              "Anagrafiche + schede operative",
+              "Stati + checklist",
+              "Ricerca e filtri",
+              "Storico e report",
+              "Template/export"
+            ],
+            roadmap: [
+              "Report avanzati",
+              "Import CSV con validazione",
+              "Notifiche/scadenze",
+              "Permessi avanzati per team (opz.)"
+            ],
+            arch: `ui -> api
+  -> services (entities, workflow, export)
+  -> db (migrations)
+  -> audit (opz.)
+  -> report`,
+            stack: ["Data-first", "Workflow", "Dashboard", "Export", "Audit (opz.)"]
+          }
+        };
+
+        // modal
+        const modal = $("#projectModal");
+        const closeBtn = $("#closeModal");
+        const modalTitle = $("#modalTitle");
+        const modalPill = $("#modalPill");
+        const modalBody = $("#modalBody");
+
+        let releaseModalTrap = null;
+        let lastFocus = null;
+
+        function openDialog(dialogEl, focusEl){
+          lastFocus = document.activeElement;
+          dialogEl.classList.add("open");
+          dialogEl.setAttribute("aria-hidden","false");
+          document.body.style.overflow = "hidden";
+
+          const roleDialog = dialogEl.querySelector("[role='dialog']");
+          releaseModalTrap?.();
+          if (roleDialog) releaseModalTrap = trapFocus(roleDialog);
+
+          (focusEl || roleDialog || dialogEl).focus?.();
+        }
+
+        function closeDialog(dialogEl){
+          dialogEl.classList.remove("open");
+          dialogEl.setAttribute("aria-hidden","true");
+          document.body.style.overflow = "";
+          releaseModalTrap?.(); releaseModalTrap = null;
+          lastFocus?.focus?.();
+        }
+
+        function openProject(key){
+          const p = PROJECTS[key];
+          if(!p) return;
+
+          modalTitle.textContent = p.title;
+          modalPill.className = p.pill.cls;
+          modalPill.textContent = p.pill.text;
+
+          modalBody.innerHTML = `
+            <div class="panel">
+              <h4>Cosa risolve</h4>
+              <p>${p.problem}</p>
+            </div>
+
+            <div class="panel">
+              <h4>Come lo risolve</h4>
+              <p>${p.solution}</p>
+            </div>
+
+            <div class="panel">
+              <h4>Cosa succede step-by-step</h4>
+              <ul>${(p.details || []).map(x => `<li>${x}</li>`).join("")}</ul>
+            </div>
+
+            <div class="panel">
+              <h4>Cosa include</h4>
+              <ul>${p.features.map(x => `<li>${x}</li>`).join("")}</ul>
+            </div>
+
+            <div class="panel">
+              <h4>Pipeline</h4>
+              <div class="codebox">${p.arch}</div>
+            </div>
+
+            <div class="panel">
+              <h4>Prossimi step</h4>
+              <ul>${p.roadmap.map(x => `<li>${x}</li>`).join("")}</ul>
+            </div>
+
+            <div class="panel">
+              <h4>Stack</h4>
+              <div class="stackline">
+                ${p.stack.map(s => `<span class="tag">${s}</span>`).join("")}
+              </div>
+            </div>
+          `;
+
+          openDialog(modal, closeBtn);
+        }
+
+        function closeProject(){ closeDialog(modal); }
+
+        // open handlers
+        $$("[data-detail]")?.forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const key = btn.getAttribute("data-detail");
+            openProject(key);
+          });
+        });
+
+        $$(".project")?.forEach(card => {
+          card.addEventListener("click", (e) => {
+            const a = e.target.closest("a,button");
+            if (a) return;
+            const key = card.getAttribute("data-open");
+            openProject(key);
+          });
+
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              const key = card.getAttribute("data-open");
+              openProject(key);
+            }
+          });
+        });
+
+        closeBtn?.addEventListener("click", closeProject);
+        modal?.addEventListener("click", (e) => { if(e.target?.dataset?.close) closeProject(); });
+        window.addEventListener("keydown", (e) => { if(e.key === "Escape" && modal.classList.contains("open")) closeProject(); });
+
+        // command palette
+        const palette = $("#palette");
+        const input = $("#paletteInput");
+        const list = $("#paletteList");
+        let activeIdx = 0;
+        let filtered = [];
+        let releasePaletteTrap = null;
+
+        function scrollToSel(sel){
+          const el = $(sel);
+          if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        }
+
+        const actions = [
+          { title: "Vai a Servizi", hint: "#services", run: () => scrollToSel("#services") },
+          { title: "Vai a Progetti", hint: "#projects", run: () => scrollToSel("#projects") },
+          { title: "Vai a 2025", hint: "#focus", run: () => scrollToSel("#focus") },
+          { title: "Vai a Build notes", hint: "#notes", run: () => scrollToSel("#notes") },
+          { title: "Vai a Contatti", hint: "#contact", run: () => scrollToSel("#contact") },
+          { title: "Apri synk (dettagli)", hint: "assistente in chat", run: () => openProject("synk") },
+          { title: "Apri Δash (dettagli)", hint: "gestionale modulare", run: () => openProject("dash") },
+          { title: "Copia email", hint: "oakvx7@gmail.com", run: async () => {
+            try{ await navigator.clipboard.writeText("oakvx7@gmail.com"); toast("Email copiata"); }
+            catch{ toast("Clipboard non disponibile"); }
+          }},
+          { title: "Apri GitHub", hint: "github.com/oakvx", run: () => window.open("https://github.com/oakvx", "_blank") },
+          { title: "Apri Instagram", hint: "instagram.com/oakvx", run: () => window.open("https://instagram.com/oakvx", "_blank") },
+          { title: "Apri TikTok", hint: "tiktok.com/@oakvx.sh", run: () => window.open("https://www.tiktok.com/@oakvx.sh", "_blank") },
+        ];
+
+        function score(q, text){
+          q = q.toLowerCase().trim();
+          text = text.toLowerCase();
+          if (!q) return 1;
+          if (text.includes(q)) return 100 - (text.indexOf(q) / 10);
+          let qi = 0, hits = 0;
+          for (let i=0; i<text.length && qi<q.length; i++){
+            if (text[i] === q[qi]) { qi++; hits++; }
+          }
+          return hits;
+        }
+
+        function renderActions(filter=""){
+          const f = filter.trim();
+          filtered = actions
+            .map(a => ({...a, _s: score(f, a.title + " " + a.hint)}))
+            .filter(a => a._s > 0)
+            .sort((a,b) => b._s - a._s)
+            .slice(0, 12);
+
+          activeIdx = 0;
+
+          list.innerHTML = filtered.map((a, idx) => `
+            <div class="item ${idx===0 ? "active":""}" data-idx="${idx}">
+              <div><b>${a.title}</b><small>${a.hint}</small></div>
+              <span class="kbd">↵</span>
+            </div>
+          `).join("");
+
+          $$(".item", list).forEach(el => {
+            el.addEventListener("click", () => {
+              const action = filtered[Number(el.dataset.idx)];
+              closePalette();
+              action?.run?.();
+            });
+          });
+        }
+
+        function setActiveItem(idx){
+          activeIdx = clamp(idx, 0, Math.max(0, filtered.length-1));
+          $$(".item", list).forEach((el,i) => el.classList.toggle("active", i === activeIdx));
+        }
+
+        function openPalette(){
+          palette.classList.add("open");
+          palette.setAttribute("aria-hidden","false");
+          input.value = "";
+          renderActions("");
+          input.focus();
+
+          releasePaletteTrap?.();
+          const dialog = palette.querySelector("[role='dialog']");
+          if (dialog) releasePaletteTrap = trapFocus(dialog);
+        }
+        function closePalette(){
+          palette.classList.remove("open");
+          palette.setAttribute("aria-hidden","true");
+          releasePaletteTrap?.(); releasePaletteTrap = null;
+        }
+
+        $("#openPalette2")?.addEventListener("click", (e) => { e.preventDefault(); openPalette(); });
+        $("#openPaletteMobile")?.addEventListener("click", (e) => { e.preventDefault(); openPalette(); });
+        palette.addEventListener("click", (e) => { if (e.target === palette) closePalette(); });
+
+        window.addEventListener("keydown", (e) => {
+          const isK = (e.key || "").toLowerCase() === "k";
+          if ((e.ctrlKey || e.metaKey) && isK) { e.preventDefault(); openPalette(); }
+        });
+
+        input?.addEventListener("input", () => renderActions(input.value));
+        input?.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") return closePalette();
+          if (e.key === "Enter") {
+            const a = filtered[activeIdx];
+            if (a) { closePalette(); a.run(); }
+          }
+          if (e.key === "ArrowDown") { e.preventDefault(); setActiveItem(activeIdx+1); }
+          if (e.key === "ArrowUp") { e.preventDefault(); setActiveItem(activeIdx-1); }
+        });
+      }catch(err){
+        console.warn("ui init failed", err);
+      }
+    })();
+  </script>
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@graph":[
+      {
+        "@type":"WebSite",
+        "@id":"https://oakvxish.github.io/#website",
+        "url":"https://oakvxish.github.io/",
+        "name":"oakvx's creations!!",
+        "inLanguage":"it-IT"
+      },
+      {
+        "@type":"WebPage",
+        "@id":"https://oakvxish.github.io/#home",
+        "url":"https://oakvxish.github.io/",
+        "name":"oakvx's creations!!",
+        "isPartOf":{"@id":"https://oakvxish.github.io/#website"}
+      },
+      {
+        "@type":"Person",
+        "@id":"https://oakvxish.github.io/#oakvx",
+        "name":"oakvx",
+        "jobTitle":"Sviluppatore Node.js",
+        "description":"Sviluppatore specializzato in automazioni AI, bot WhatsApp e backend affidabili con Node.js (audit log, permessi, queue, retry/backoff, osservabilità).",
+        "email":"mailto:oakvx7@gmail.com",
+        "url":"https://oakvxish.github.io/",
+        "image":"https://oakvxish.github.io/og-image.jpg",
+        "address":{
+          "@type":"PostalAddress",
+          "addressLocality":"Bologna",
+          "addressRegion":"Emilia-Romagna",
+          "addressCountry":"IT"
+        },
+        "sameAs":[
+          "https://github.com/oakvx",
+          "https://instagram.com/oakvx",
+          "https://www.tiktok.com/@oakvx.sh"
+        ],
+        "knowsAbout":[
+          "Node.js",
+          "AI Automation",
+          "Bot WhatsApp",
+          "RBAC",
+          "ACL",
+          "Audit Log",
+          "Job Queue",
+          "Retry/Backoff",
+          "OpenTelemetry",
+          "PostgreSQL",
+          "Observability"
+        ]
+      },
+      {
+        "@type":"OfferCatalog",
+        "@id":"https://oakvxish.github.io/#services",
+        "name":"Servizi",
+        "itemListElement":[
+          {
+            "@type":"Offer",
+            "itemOffered":{
+              "@type":"Service",
+              "name":"Backend stabile e tracciabile",
+              "provider":{"@id":"https://oakvxish.github.io/#oakvx"},
+              "areaServed":"IT",
+              "serviceType":"Backend engineering"
+            }
+          },
+          {
+            "@type":"Offer",
+            "itemOffered":{
+              "@type":"Service",
+              "name":"AI automation (assistente operativo)",
+              "provider":{"@id":"https://oakvxish.github.io/#oakvx"},
+              "areaServed":"IT",
+              "serviceType":"AI automation / tools"
+            }
+          },
+          {
+            "@type":"Offer",
+            "itemOffered":{
+              "@type":"Service",
+              "name":"Δash: setup + personalizzazione",
+              "provider":{"@id":"https://oakvxish.github.io/#oakvx"},
+              "areaServed":"IT",
+              "serviceType":"Gestionale modulare / data product"
+            }
+          }
+        ]
+      },
+      {
+        "@type":"SoftwareApplication",
+        "name":"synk",
+        "applicationCategory":"BusinessApplication",
+        "operatingSystem":"Web",
+        "description":"Assistente operativo in chat per gestione richieste e prenotazioni: orari reali, slot in pausa, creazione evento, promemoria e feedback.",
+        "creator":{"@id":"https://oakvxish.github.io/#oakvx"}
+      },
+      {
+        "@type":"SoftwareApplication",
+        "name":"Δash",
+        "applicationCategory":"BusinessApplication",
+        "operatingSystem":"Web",
+        "description":"Gestionale modulare data-first: anagrafiche, schede, stati, checklist, storico e report. Personalizzabile per diversi domini.",
+        "creator":{"@id":"https://oakvxish.github.io/#oakvx"}
+      }
+    ]
+  }
+  </script>
+</body>
+</html>
