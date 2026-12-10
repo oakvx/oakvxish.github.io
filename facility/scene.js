@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js?v=8';
-import {createAtmosphere} from './atmosphere.js?v=8';
+import {buildMonument} from './monument.js?v=9';
+import {loadPhotographicSky} from './photographic.js?v=9';
+import {createAtmosphere} from './atmosphere.js?v=9';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -31,6 +32,7 @@ export async function start(){
  const camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,420);
  const monument=await buildMonument(scene,new GLTFLoader());
  const atmosphere=createAtmosphere(scene);
+ let photoResources=null;loadPhotographicSky(renderer,scene,atmosphere).then(v=>{photoResources=v;});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'';
  const software=/swiftshader|llvmpipe|software/i.test(gpu);
@@ -95,7 +97,7 @@ export async function start(){
    const geometries=new Set(),materials=new Set(),textures=new Set();
    scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of [].concat(o.material))materials.add(m)});
    for(const m of materials){for(const key in m)if(m[key]?.isTexture)textures.add(m[key]);m.dispose()}
-   for(const g of geometries)g.dispose();for(const t of textures)t.dispose();if(composer){bloom.dispose();composer.dispose()}environment.dispose();renderer.dispose();
+   for(const g of geometries)g.dispose();for(const t of textures)t.dispose();if(composer){bloom.dispose();composer.dispose()}if(photoResources){photoResources.hdr.dispose();photoResources.pmrem.dispose()}environment.dispose();renderer.dispose();
  },{once:true});
  frame=requestAnimationFrame(render);
 }

@@ -1,10 +1,11 @@
 import * as T from 'three';
-import {loadIndustrialAssets} from './industrial-assets.js?v=8';
-import {addExteriorDetails} from './details.js?v=8';
+import {loadPhotographicGround} from './photographic.js?v=9';
+import {loadIndustrialAssets} from './industrial-assets.js?v=9';
+import {addExteriorDetails} from './details.js?v=9';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export async function buildMonument(scene,loader){
  const group=new T.Group();group.position.z=-250;scene.add(group);
- const model=await loader.loadAsync('./facility/assets/monument.gltf?v=8');group.add(model.scene);
+ const model=await loader.loadAsync('./facility/assets/monument.gltf?v=9');group.add(model.scene);
  addExteriorDetails(group);
  const industrial=loadIndustrialAssets(group,loader);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');let s=717;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
@@ -23,6 +24,7 @@ export async function buildMonument(scene,loader){
   for(const t of [diff,normal,rough]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,1);t.anisotropy=4;}
   model.scene.traverse(o=>{if(!o.isMesh||!['Concrete','Dark concrete'].includes(o.material.name))return;const mat=o.material;mat.map=diff;mat.normalMap=normal;mat.normalScale.set(.65,.65);mat.roughnessMap=rough;mat.bumpMap=null;mat.needsUpdate=true;});
  }).catch(()=>{});
+ loadPhotographicGround(model.scene);
  function sign(text,w,h,x,y,z){const c=document.createElement('canvas');c.width=2048;c.height=512;const a=c.getContext('2d');a.fillStyle='#be211b';a.textAlign='center';a.textBaseline='middle';a.font='900 430px Impact, Arial Black, sans-serif';a.fillText(text,1024,256,1990);a.globalCompositeOperation='destination-out';for(let i=0;i<3500;i++){a.globalAlpha=r()*.9;a.fillRect(r()*2048,r()*512,1+r()*16,1+r()*7)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.88,depthWrite:false,emissive:0x5c0c06,emissiveIntensity:.23}));p.position.set(x,y,z);group.add(p)}
  sign('ЗАКРЫТО',25,2.7,0,12.4,17.48);
 

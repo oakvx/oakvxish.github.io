@@ -41,6 +41,8 @@ for a in assets:
             shutil.copytree(stage,dest.parent,dirs_exist_ok=True)
         a["remote"]=spec["url"]
         print("Vendored",a["id"],flush=True)
+        if a["id"] in ("factoryfacade","apartmentfacade"):
+            print("Facade nodes:",[(n.get("name"),n.get("mesh")) for n in model.get("nodes",[])][:120],flush=True)
     except Exception as e:
         print("FAILED",a["id"],repr(e),flush=True)
         failures.append(a["id"])

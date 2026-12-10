@@ -5,6 +5,7 @@ on:
     paths:
       - 'facility/assets/manifest.json'
       - 'facility/vendor_assets.py'
+      - 'facility/vendor_photographic.py'
       - '.github/workflows/facility-assets.yml'
   workflow_dispatch:
 permissions:
@@ -20,7 +21,9 @@ jobs:
         with:
           ref: main
       - name: Download original glTF assets
-        run: python3 facility/vendor_assets.py
+        run: |
+          python3 facility/vendor_assets.py
+          python3 facility/vendor_photographic.py
       - name: Commit verified model bundles
         run: |
           git add facility/assets/
