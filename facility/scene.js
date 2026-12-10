@@ -1,14 +1,16 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js?v=12';
-import {loadPhotographicSky} from './photographic.js?v=12';
-import {createWetReflection} from './reflection.js?v=12';
-import {createAtmosphere} from './atmosphere.js?v=12';
+import {buildMonument} from './monument.js?v=13';
+import {loadPhotographicSky} from './photographic.js?v=13';
+import {createWetReflection} from './reflection.js?v=13';
+import {createAtmosphere} from './atmosphere.js?v=13';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 
 export async function start(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,14 +43,14 @@ export async function start(){
  const highQuality=(!software||forceQuality)&&!reduced.matches&&!matchMedia('(max-width: 600px)').matches;
  let wetReflection=null;if(highQuality){wetReflection=createWetReflection(scene);atmosphere.useRealReflections(true);}
  if(software){renderer.shadowMap.enabled=forceQuality;renderer.setPixelRatio(forceQuality?.8:1);}
- let composer=null,bloom=null;
+ let composer=null,bloom=null,fxaa=null;
  if(highQuality){
    composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
    bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.42,.88);
-   composer.addPass(bloom);composer.addPass(new OutputPass());
+   composer.addPass(bloom);composer.addPass(new OutputPass());fxaa=new ShaderPass(FXAAShader);composer.addPass(fxaa);
  }
  function draw(){if(composer)composer.render();else renderer.render(scene,camera)}
- function renderSize(){renderer.setSize(innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight)}}
+ function renderSize(){renderer.setSize(innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);if(fxaa)fxaa.material.uniforms.resolution.value.set(1/(innerWidth*renderer.getPixelRatio()),1/(innerHeight*renderer.getPixelRatio()))}}
  const views=monument.views.slice(0,3);
  if(views.length!==3)throw Error('Three exterior viewpoints are required');
  camera.position.copy(views[0].p);
@@ -92,7 +94,7 @@ export async function start(){
    atmosphere.tick(camera,reduced.matches?0:now*.001);if(wetReflection)wetReflection.tick(now*.001);
    draw();
    total+=elapsed*1000;
-   if(++frames===45){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderSize()}if(total/frames>38&&composer&&!forceQuality){bloom.dispose();composer.dispose();composer=null}if(total/frames>45&&wetReflection&&!forceQuality){wetReflection.dispose();wetReflection=null;atmosphere.useRealReflections(false)}frames=0;total=0;}
+   if(++frames===45){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderSize()}if(total/frames>38&&composer&&!forceQuality){bloom.dispose();if(fxaa)fxaa.dispose();composer.dispose();composer=null}if(total/frames>45&&wetReflection&&!forceQuality){wetReflection.dispose();wetReflection=null;atmosphere.useRealReflections(false)}frames=0;total=0;}
  }
  const canvas=renderer.domElement;
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();running=false;cancelAnimationFrame(frame);document.body.classList.remove('ready');document.getElementById('status').textContent='Ambiente 3D non disponibile.'});
@@ -105,7 +107,7 @@ export async function start(){
    const geometries=new Set(),materials=new Set(),textures=new Set();
    scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of [].concat(o.material))materials.add(m)});
    for(const m of materials){for(const key in m)if(m[key]?.isTexture)textures.add(m[key]);m.dispose()}
-   for(const g of geometries)g.dispose();for(const t of textures)t.dispose();if(composer){bloom.dispose();composer.dispose()}if(photoResources){photoResources.hdr.dispose();photoResources.pmrem.dispose()}environment.dispose();renderer.dispose();
+   for(const g of geometries)g.dispose();for(const t of textures)t.dispose();if(composer){bloom.dispose();if(fxaa)fxaa.dispose();composer.dispose()}if(photoResources){photoResources.hdr.dispose();photoResources.pmrem.dispose()}environment.dispose();renderer.dispose();
  },{once:true});
  frame=requestAnimationFrame(render);
 }

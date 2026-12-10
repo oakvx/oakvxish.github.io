@@ -8,7 +8,9 @@ export function createAtmosphere(scene){
   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
   float fbm(vec2 p){return .5*noise(p)+.25*noise(p*2.03)+.125*noise(p*4.07)+.0625*noise(p*8.15);}
-  void main(){vec3 d=normalize(vDir);float y=max(d.y,0.);vec2 p=d.xz/(.29+y)*3.2+vec2(uTime*.012,-uTime*.006);float clouds=fbm(p);vec3 c=mix(vec3(.12,.17,.15),vec3(.035,.058,.052),smoothstep(.0,.85,y));c=mix(c,vec3(.24,.28,.25),smoothstep(.36,.75,clouds)*.54);float haze=pow(max(0.,dot(d,normalize(vec3(-.2,.52,-1.)))),12.);if(uHasSky>.5){vec2 skyUV=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 hdr=texture2D(uSky,skyUV).rgb*uSkyExposure;vec3 photo=hdr/(1.+hdr);photo=pow(max(photo,vec3(0.)),vec3(.4545))*vec3(.56,.66,.63);c=mix(c,photo,.86);}c+=vec3(.16,.049,.008)*haze*uFire*(.5+clouds);gl_FragColor=vec4(c,1.);}`
+  void main(){vec3 d=normalize(vDir);float y=max(d.y,0.);vec2 p=d.xz/(.29+y)*3.2+vec2(uTime*.012,-uTime*.006);float clouds=fbm(p);vec3 c=mix(vec3(.12,.17,.15),vec3(.035,.058,.052),smoothstep(.0,.85,y));c=mix(c,vec3(.24,.28,.25),smoothstep(.36,.75,clouds)*.54);float haze=pow(max(0.,dot(d,normalize(vec3(-.2,.52,-1.)))),12.);if(uHasSky>.5){vec2 skyUV=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 hdr=texture2D(uSky,skyUV).rgb*uSkyExposure;vec3 photo=hdr/(1.+hdr);photo=pow(max(photo,vec3(0.)),vec3(.4545))*vec3(.56,.66,.63);c=mix(c,photo,.86);}c+=vec3(.16,.049,.008)*haze*uFire*(.5+clouds);gl_FragColor=vec4(pow(max(c,vec3(0.)),vec3(2.2)),1.);
+  #include <colorspace_fragment>
+  }`
  }));
  sky.frustumCulled=false;sky.renderOrder=-100;scene.add(sky);
  // Broken wet patches carry a cheap analytic reflection of the rooftop, not a second scene render.
