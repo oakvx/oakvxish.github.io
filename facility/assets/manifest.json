@@ -43,7 +43,7 @@
     "id": "crt",
     "slug": "Television_01",
     "label": "Vintage CRT television",
-    "author": "Gabriel Radić",
+    "author": "Gabriel Radi\u0107",
     "source": "https://polyhaven.com/a/Television_01",
     "license": "CC0-1.0",
     "local": "./facility/assets/crt/Television_01_1k.gltf",
@@ -68,7 +68,7 @@
     "license": "CC0-1.0",
     "source": "https://polyhaven.com/a/concrete_road_barrier_02",
     "local": "./facility/assets/roadbarrier/concrete_road_barrier_02_1k.gltf",
-    "remote": ""
+    "remote": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_road_barrier_02/concrete_road_barrier_02_1k.gltf"
   },
   {
     "id": "fireescape",
@@ -79,6 +79,6 @@
     "license": "CC0-1.0",
     "source": "https://polyhaven.com/a/modular_fire_escape",
     "local": "./facility/assets/fireescape/modular_fire_escape_1k.gltf",
-    "remote": ""
+    "remote": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_fire_escape/modular_fire_escape_1k.gltf"
   }
 ]
