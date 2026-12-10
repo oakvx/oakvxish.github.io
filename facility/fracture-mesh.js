@@ -4,13 +4,13 @@
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const out=x=>1-Math.pow(1-clamp(x),3);
-export function createFractureMesh(canvas,source,seam){
+export function createFractureMesh(canvas,source,seam,{lite=false}={}){
  const ctx=canvas.getContext('2d',{alpha:true});
  let w=1,h=1,dpr=1,seed=218731;
  const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const cut=y=>{let i=0;while(i<seam.length-2&&seam[i+1][1]<y)i++;const a=seam[i],b=seam[i+1];return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);};
- const plates=[],rows=seam.length-1,cols=3;
- for(const side of [-1,1]){
+ const plates=[],rows=seam.length-1,cols=lite?0:3;
+ if(!lite)for(const side of [-1,1]){
   const grid=Array.from({length:rows+1},(_,j)=>Array.from({length:cols+1},(_,i)=>{
    const y=seam[j][1],edge=cut(y),u=i/cols;
    return [side<0?edge*u:edge+(1-edge)*u,y];
@@ -22,7 +22,7 @@ export function createFractureMesh(canvas,source,seam){
    plates.push({side,center,vertices:[a,b,c,d],delay:r()*.10,spin:(r()-.5)*1.8,tilt:(r()-.5)*1.3,depth:r()*.75,drift:(r()-.5)*.37,near});
   }
  }
- function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.3);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+ function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,lite?.5:1.3);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
  function clear(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);}
  function triangle(uv,p){
   const a=uv.map(v=>[v[0]*source.width,v[1]*source.height]);

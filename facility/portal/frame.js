@@ -30,7 +30,8 @@ function message(e){
 }
 window.addEventListener('message',message);
 try{
- ctl=mount(canvas,{host,eventi:host,width:innerWidth,height:innerHeight,lite,still:reduced,riflessi:!lite,maxDpr:lite?1:1.5,simRis:lite?200:384,minuti:fixedTime??minutiASassuolo(),dopoDisegno:rendered});
+ ctl=mount(canvas,{host,eventi:host,width:innerWidth,height:innerHeight,lite,still:reduced,riflessi:!lite,maxDpr:lite?.75:1.5,simRis:lite?200:384,minuti:fixedTime??minutiASassuolo(),dopoDisegno:rendered});
+ if(lite)ctl.fps(24);
  ctl.start();
  window.addEventListener('resize',()=>{if(!disposed)ctl.resize(innerWidth,innerHeight)});
  document.addEventListener('visibilitychange',sync);

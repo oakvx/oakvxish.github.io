@@ -8,14 +8,14 @@ export function finishPose(t){
  const split=easeOut((t-.30)/.62),release=smooth((t-.72)/.28);
  return {slash,impact,split,release,charge:smooth(t/.12)*(1-smooth((t-.26)/.20)),debris:1-smooth((t-.74)/.23)};
 }
-export function createFinishEffects(canvas,source,seam){
+export function createFinishEffects(canvas,source,seam,{lite=false}={}){
  const ctx=canvas.getContext('2d',{alpha:true});
  let w=1,h=1,dpr=1,seed=90873;
  const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- const shards=Array.from({length:96},()=>({y:r(),dir:r()<.5?-1:1,s:.007+r()*.027,speed:.28+r()*.85,spin:(r()-.5)*8,delay:r()*.10,dy:(r()-.5)*.8,shape:[r(),r(),r()]}));
- const streaks=Array.from({length:58},()=>({a:r()*Math.PI*2,len:.08+r()*.25,d:.10+r()*.75,width:.7+r()*2.2}));
+ const shards=Array.from({length:lite?12:96},()=>({y:r(),dir:r()<.5?-1:1,s:.007+r()*.027,speed:.28+r()*.85,spin:(r()-.5)*8,delay:r()*.10,dy:(r()-.5)*.8,shape:[r(),r(),r()]}));
+ const streaks=Array.from({length:lite?16:58},()=>({a:r()*Math.PI*2,len:.08+r()*.25,d:.10+r()*.75,width:.7+r()*2.2}));
  const seamX=y=>{let i=0;while(i<seam.length-2&&seam[i+1][1]<y)i++;const a=seam[i],b=seam[i+1];return (a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))*w};
- function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.25);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+ function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,lite?.7:1.25);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
  function clear(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);}
  function trace(limit,offset=0){
   ctx.beginPath();ctx.moveTo(seam[0][0]*w+offset,0);

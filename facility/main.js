@@ -1,1 +1,1 @@
-import('./scene.js?v=23').then(m=>m.start()).catch(error=>{console.error('Facility initialization failed:',error);document.body.dataset.initError=String(error);document.getElementById('status').textContent='Ambiente 3D non disponibile.';document.body.classList.remove('ready');});
+import('./scene.js?v=24').then(m=>m.start()).catch(error=>{console.error('Facility initialization failed:',error);document.body.dataset.initError=String(error);document.getElementById('status').textContent='Ambiente 3D non disponibile.';document.body.classList.remove('ready');});

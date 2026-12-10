@@ -1,7 +1,7 @@
 import * as T from 'three';
-export async function loadIndustrialAssets(group,loader,monument){
+export async function loadIndustrialAssets(group,loader,monument,{lite=false}={}){
  const manifests=await fetch('./facility/assets/manifest.json?v=11').then(r=>r.ok?r.json():[]).catch(()=>[]);
- const specs=manifests.filter(a=>a.scene==='exterior'&&a.id!=='apartmentfacade');
+ const specs=manifests.filter(a=>a.scene==='exterior'&&a.id!=='apartmentfacade'&&(!lite||a.id==='roadbarrier'));
  const jobs=specs.map(async spec=>{
    try{
     // Do not fetch a guessed URL: the vendoring workflow updates the manifest.

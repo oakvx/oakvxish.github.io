@@ -9,7 +9,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,7 +17,7 @@ jobs:
           node-version: '22'
       - name: Syntax checks
         run: |
-          for f in facility/main.js facility/scene.js facility/monument.js facility/atmosphere.js facility/details.js facility/industrial-assets.js facility/photographic.js facility/reflection.js facility/raytracing.js facility/volumetric-fire.js facility/rubble.js facility/portal.js facility/finish-effects.js facility/fracture-mesh.js facility/portal/frame.js; do node --input-type=module --check < "$f"; done
+          for f in facility/main.js facility/scene.js facility/monument.js facility/atmosphere.js facility/details.js facility/industrial-assets.js facility/photographic.js facility/reflection.js facility/raytracing.js facility/volumetric-fire.js facility/rubble.js facility/portal.js facility/finish-effects.js facility/fracture-mesh.js facility/portal/frame.js facility/render-budget.js; do node --input-type=module --check < "$f"; done
       - name: Install browser test dependencies
         run: |
           mkdir -p "$RUNNER_TEMP/facility-test"
@@ -27,6 +27,7 @@ jobs:
         run: |
           python3 -m http.server 8765 > /tmp/facility-http.log 2>&1 &
           TEST_DIR="$RUNNER_TEMP/facility-test" node facility/test-render.cjs
+          TEST_DIR="$RUNNER_TEMP/facility-test" node facility/test-mobile.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

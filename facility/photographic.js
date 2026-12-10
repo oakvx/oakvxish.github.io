@@ -2,15 +2,15 @@ import * as T from 'three';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 const root='./facility/assets/photographic/';
 async function manifest(name){const r=await fetch(root+name+'/manifest.json');if(!r.ok)throw Error('Asset not yet installed');return r.json();}
-export async function loadPhotographicGround(model){
+export async function loadPhotographicGround(model,{lite=false}={}){
  const texLoader=new T.TextureLoader();
  try{
    const data=await manifest('asphalt');const paths=Object.keys(data.files);
    const texture=kind=>texLoader.loadAsync(root+'asphalt/'+paths.find(p=>p.startsWith(kind+'.')));
-   const [diff,nor,rough]=await Promise.all(['diff','nor_gl','rough'].map(texture));
+   const [diff,nor,rough]=await Promise.all((lite?['diff']:['diff','nor_gl','rough']).map(texture));
    diff.colorSpace=T.SRGBColorSpace;
-   for(const t of [diff,nor,rough]){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;}
-   model.traverse(o=>{if(!o.isMesh||o.material.name!=='Wet pavement')return;const m=o.material;m.map=diff;m.normalMap=nor;m.normalScale.set(.8,.8);m.roughnessMap=rough;m.bumpMap=null;m.roughness=.66;m.metalness=.02;m.needsUpdate=true;});
+   for(const t of [diff,nor,rough].filter(Boolean)){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;}
+   model.traverse(o=>{if(!o.isMesh||o.material.name!=='Wet pavement')return;const m=o.material;m.map=diff;m.normalMap=nor||null;m.normalScale.set(.8,.8);m.roughnessMap=rough||null;m.bumpMap=null;m.roughness=.66;m.metalness=.02;m.needsUpdate=true;});
  }catch(e){console.warn('Optional ground texture unavailable',e.message);}
 }
 export async function loadPhotographicSky(renderer,scene,atmosphere){

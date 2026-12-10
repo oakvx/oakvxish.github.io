@@ -1,6 +1,6 @@
 import * as T from 'three';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-export function addExteriorDetails(group){
+export function addExteriorDetails(group,{lite=false}={}){
  let seed=771;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const R=(a,b)=>a+(b-a)*r();
  const steel=new T.MeshStandardMaterial({color:0x282e29,roughness:.83,metalness:.65});
@@ -33,5 +33,6 @@ export function addExteriorDetails(group){
  for(let i=0;i<100;i++){dummy.position.set((r()-.5)*68,R(.04,.21),R(20,65));dummy.rotation.set(R(0,6.28),R(0,6.28),R(0,6.28));dummy.scale.set(R(.07,.55),R(.04,.15),R(.07,.42));dummy.updateMatrix();shards.setMatrixAt(i,dummy.matrix)}group.add(shards);
  // A sparse dusty web is anchored inside the sheltered entrance, rather than exposed on the roof.
  const silk=new T.MeshStandardMaterial({color:0x9b9f91,transparent:true,opacity:.38,roughness:.5,depthWrite:false});
+ if(lite)return;
  for(const x of [-12.7,12.7]){const c=V(x,9.9,14.2),anchors=[V(x-1,11,14.3),V(x+.9,11,14.3),V(x+1.1,9.5,14.5),V(x+.5,8.9,14.4),V(x-.8,9,14.6),V(x-1.1,10.1,14.5)];for(const a of anchors)tube([c,c.clone().lerp(a,.5).add(V(0,-.05,0)),a],.004,silk);for(let k=1;k<7;k++)for(let i=0;i<anchors.length;i++){if(r()<.22)continue;const a=c.clone().lerp(anchors[i],k/7),b=c.clone().lerp(anchors[(i+1)%anchors.length],k/7);tube([a,a.clone().lerp(b,.5).add(V(0,-.035,0)),b],.003,silk)}}
 }
