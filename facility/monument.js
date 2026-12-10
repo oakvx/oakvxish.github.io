@@ -9,8 +9,7 @@ export async function buildMonument(scene,loader){
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
  model.scene.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const m=o.material;if(m.name==='Concrete'||m.name==='Dark concrete'||m.name==='Wet pavement'){m.map=tex;m.needsUpdate=true}if(m.name==='Sodium light'){m.emissiveIntensity=.08;m.color.set(0x30251e)}}});
  function sign(text,w,h,x,y,z){const c=document.createElement('canvas');c.width=2048;c.height=512;const a=c.getContext('2d');a.fillStyle='#be211b';a.textAlign='center';a.textBaseline='middle';a.font='900 430px Impact, Arial Black, sans-serif';a.fillText(text,1024,256,1990);a.globalCompositeOperation='destination-out';for(let i=0;i<3500;i++){a.globalAlpha=r()*.9;a.fillRect(r()*2048,r()*512,1+r()*16,1+r()*7)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.88,depthWrite:false,emissive:0x5c0c06,emissiveIntensity:.23}));p.position.set(x,y,z);group.add(p)}
- sign('НЕТ',25,2.7,0,12.4,17.48);sign('ОБЪЕКТ 07',30,4.7,0,topY(),6.48);
- function topY(){return 81}
+ sign('ЗАКРЫТО',25,2.7,0,12.4,17.48);
 
  // The crown is burning, not lit by decorative floodlights. Each volume is ray-marched
  // in world space, with an animated density field and self-emission.

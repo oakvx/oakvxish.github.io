@@ -1,64 +1,80 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {buildMonument} from './monument.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const $=id=>document.getElementById(id),V=(x,y,z)=>new T.Vector3(x,y,z);
-export async function start(openTerminal){
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let seed=712025;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296},R=(a,b)=>a+(b-a)*rand();
-const scene=new T.Scene();scene.background=new T.Color(0x9ca9ad);scene.fog=new T.FogExp2(0x89969a,.023);
-const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.outputColorSpace=T.SRGBColorSpace;$('world').append(renderer.domElement);
-const pmrem=new T.PMREMGenerator(renderer),env=new RoomEnvironment();scene.environment=pmrem.fromScene(env,.04).texture;env.dispose();pmrem.dispose();scene.environmentIntensity=.22;
-const camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,420);
-let views=[{p:V(.2,1.7,6.7),t:V(-.3,1.8,-7.7)},{p:V(-3.3,1.55,-.25),t:V(-4.2,1.2,-4.8)},{p:V(2.4,1.65,1.3),t:V(7,2.4,-3.3)},{p:V(1.6,1.65,-3.6),t:V(1.4,2.6,-8.6)}];let view=0;camera.position.copy(views[0].p);const look=views[0].t.clone();
-const loader=new GLTFLoader(),geo=new T.BoxGeometry(1,1,1);
-function material(color,metalness=0,roughness=.88){return new T.MeshStandardMaterial({color,metalness,roughness})}
-const concrete=material(0x7d817b),floor=material(0x626966),steel=material(0x3e4744,.68,.75),rust=material(0x795742,.53,.9),snow=material(0xd0d8d6),ice=new T.MeshPhysicalMaterial({color:0xb6dce5,roughness:.18,transmission:.45,thickness:.15,ior:1.31,clearcoat:1}),silk=new T.MeshPhysicalMaterial({color:0xc0caca,roughness:.32,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}),glass=new T.MeshPhysicalMaterial({color:0xa7c2cf,roughness:.55,transparent:true,opacity:.13,depthWrite:false});
-function box(x,y,z,w,h,d,m,parent=scene){let a=new T.Mesh(geo,m);a.position.set(x,y,z);a.scale.set(w,h,d);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a}
-function tube(points,r,m,parent=scene){const g=new T.TubeGeometry(new T.CatmullRomCurve3(points),Math.max(4,points.length*3),r,5,false);let o=new T.Mesh(g,m);parent.add(o);return o}
-function line(a,b,r,m,parent=scene){return tube([a,a.clone().lerp(b,.5),b],r,m,parent)}
-function sign(lines,w,h,x,y,z,rot=0){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const ctx=c.getContext('2d');ctx.fillStyle='#b8b39e';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#313735';ctx.lineWidth=7;ctx.strokeRect(15,15,c.width-30,c.height-30);const dy=(c.height-65)/lines.length;lines.forEach((s,i)=>{ctx.font='900 '+Math.min(dy*.58,80)+'px Arial Narrow, Arial';ctx.fillStyle='#292e2c';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,c.width/2,30+dy*(i+.5),c.width-80)});for(let i=0;i<2000;i++){ctx.fillStyle=rand()>.5?'#18211d16':'#dad7c429';ctx.fillRect(R(0,c.width),R(0,c.height),R(1,18),R(1,6))}const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:texture,roughness:.95}));mesh.position.set(x,y,z);mesh.rotation.y=rot;scene.add(mesh);return mesh}
-const notice=sign(['FACILITY DECOMMISSIONED','NOBODY WORKS HERE ANYMORE.','ALL OPERATIONS HAVE BEEN RELOCATED TO:','OAKVX.GITHUB.IO','ОБЪЕКТ ЗАКРЫТ'],5,2.4,1.5,2.65,-8.72);
-sign(['ВЫХОД'],1.2,.35,-4.5,3.35,-8.7);
-// Architectural shell is an authored glTF asset; real PBR prop models use their original textures.
-const room=await loader.loadAsync('./facility/assets/facility-shell.gltf');room.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(room.scene);
-const texLoader=new T.TextureLoader();function texture(url,cb){texLoader.load(url,cb,undefined,()=>{})}
-const texBase='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_005/';
-texture(texBase+'concrete_wall_005_diff_1k.jpg',t=>{t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);room.scene.traverse(o=>{if(o.isMesh&&o.material.name==='Concrete'){o.material.map=t;o.material.needsUpdate=true}})});
-texture(texBase+'concrete_wall_005_nor_gl_1k.jpg',t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);room.scene.traverse(o=>{if(o.isMesh&&o.material.name==='Concrete'){o.material.normalMap=t;o.material.normalScale.set(.65,.65);o.material.needsUpdate=true}})});
-for(let z=-7.5;z<=7.5;z+=5){box(7.05,2.4,z,.03,2.65,4.7,glass).castShadow=false;for(let i=0;i<15;i++){const x=R(6.6,6.92),zz=z+R(-2.2,2.2);const f=new T.Mesh(new T.SphereGeometry(R(.07,.25),8,5),snow);f.scale.set(1,.17,1.5);f.position.set(x,.055,zz);scene.add(f)}}
-for(let x of [-5.8,-2.6,1.5,5.6]){line(V(x,4.02,-8.6),V(x,4.02,8.6),.105,rust);for(let z=-8;z<9;z+=3)box(x,4.04,z,.35,.18,.12,steel)}
-// Streaks follow water paths and ceiling joins, rather than uniform dirt.
-for(let i=0;i<85;i++){let x=R(-6.5,6.5),h=R(.35,2.3);let m=new T.MeshStandardMaterial({color:0x303a34,transparent:true,opacity:R(.07,.22),depthWrite:false});box(x,4.3-h/2,-8.77,R(.015,.15),h,.008,m).castShadow=false}
-const city=new T.Group();scene.add(city);const cmat=material(0x748185),wmat=material(0x343f43);box(38,-.3,0,85,.5,100,snow,city);const windows=new T.InstancedMesh(geo,wmat,2300);const dummy=new T.Object3D();let n=0;
-for(let i=0;i<27;i++){let x=R(15,75),z=R(-43,43),w=R(4,8),h=R(7,19),d=R(5,11);box(x,h/2,z,w,h,d,cmat,city);box(x,h+.12,z,w+.2,.22,d+.2,snow,city);for(let y=1.2;y<h-.5;y+=1.75)for(let zz=z-d/2+.8;zz<z+d/2-.4;zz+=1.5){if(n>=2300)break;dummy.position.set(x-w/2-.02,y,zz);dummy.scale.set(.045,.65,.76);dummy.updateMatrix();windows.setMatrixAt(n++,dummy.matrix)}}windows.count=n;city.add(windows);
-for(let i=0;i<5;i++){let x=R(30,75),z=R(-40,40),h=R(20,33);let ch=new T.Mesh(new T.CylinderGeometry(.63,1.1,h,18),rust);ch.position.set(x,h/2,z);city.add(ch)}
-// Import independently authored, textured GLTF props. No primitive stand-ins on load failure.
-const assets=await fetch('./facility/assets/manifest.json').then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json()});
-const byId=Object.fromEntries(assets.map(a=>[a.id,a])),cache=new Map(),failed=new Set();
-async function asset(id){if(cache.has(id))return cache.get(id);const spec=byId[id];let p=(async()=>{try{return (await loader.loadAsync(spec.local)).scene}catch{try{return (await loader.loadAsync(spec.remote)).scene}catch(e){failed.add(id);console.warn('Asset unavailable:',id,e);return null}}})();cache.set(id,p);return p}
-async function place(id,pos,height,rotation=0){const src=await asset(id);if(!src)return null;const item=src.clone(true);item.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(item),size=bounds.getSize(V(0,0,0)),center=bounds.getCenter(V(0,0,0));if(!Number.isFinite(size.y)||size.y<.001)return null;const s=height/size.y,group=new T.Group();item.scale.setScalar(s);item.position.sub(V(center.x*s,bounds.min.y*s,center.z*s));group.add(item);group.rotation.y=rotation;group.position.copy(pos);group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(group);return group}
-let monitor=null;const placements=[['desk',V(-4.2,0,-4.8),.8,0],['chair',V(-4.05,0,-3.55),.86,Math.PI],['rack',V(-6.2,0,-.8),2.1,Math.PI/2],['rack',V(-6.2,0,1.3),2.1,Math.PI/2],['power',V(6.58,1.6,-6.8),.75,-Math.PI/2],['lamp',V(-3.65,.8,-5.1),.34,0],['crt',V(-4.6,.8,-4.88),.51,0]];
-Promise.allSettled(placements.map(async ([id,pos,h,rot])=>{let object=await place(id,pos,h,rot);if(id==='crt'&&object){monitor=object;const c=document.createElement('canvas');c.width=512;c.height=384;const ctx=c.getContext('2d');ctx.fillStyle='#14241b';ctx.fillRect(0,0,512,384);ctx.fillStyle='#b6daa5';ctx.font='22px monospace';['OAKVX / FACILITY 07','','SYSTEM: DECOMMISSIONED','HEATING: OFFLINE','ARCHIVE: AVAILABLE','','OAKVX.GITHUB.IO','CLICK TO ACCESS'].forEach((l,i)=>ctx.fillText(l,15,32+i*40));for(let y=0;y<384;y+=5){ctx.fillStyle='#00000030';ctx.fillRect(0,y,512,2)}const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const b=new T.Box3().setFromObject(object);const sz=b.getSize(V(0,0,0)),mid=b.getCenter(V(0,0,0));const screen=new T.Mesh(new T.PlaneGeometry(sz.x*.63,sz.y*.62,10,8),new T.MeshBasicMaterial({map:tex}));screen.position.set(mid.x-sz.x*.09,mid.y,b.max.z+.008);scene.add(screen);monitor.add(new T.PointLight(0x8dbb86,.8,1.5));screen.userData.terminal=true;interactive.push(screen)}})).then(()=>{if(failed.size)$('hint').title='Some model downloads failed: '+[...failed].join(', ')});
-// Physically anchored webs: tubular filaments, drooping spans, missing spiral sections.
-const webs=[];function web(c,anchors){const g=new T.Group();scene.add(g);let spokes=anchors.map(a=>a.clone().sub(c));function strand(a,b,r=.0013){let mid=a.clone().lerp(b,.5);mid.y-=a.distanceTo(b)*R(.025,.065);tube([a,mid,b],r,silk,g)}anchors.forEach(a=>strand(c,a,.0018));for(let k=1;k<=8;k++)for(let i=0;i<spokes.length;i++){if(rand()<.18)continue;let a=c.clone().addScaledVector(spokes[i],k/9*R(.94,1.05)),b=c.clone().addScaledVector(spokes[(i+1)%spokes.length],k/9*R(.94,1.05));strand(a,b)}webs.push(g)}
-web(V(-6.2,3.75,-8.5),[V(-6.8,4.3,-8.78),V(-5.4,4.3,-8.78),V(-5.6,3.9,-8.78),V(-6.1,3.3,-8.78),V(-6.8,3,-8.78),V(-6.8,4,-7.5)]);
-web(V(6.89,3.05,-3.3),[V(6.92,3.82,-2.6),V(6.92,3.82,-4.8),V(6.92,2.3,-4.8),V(6.92,2.3,-2.55),V(6.92,3.8,-3.3)]);
-web(V(-4.95,1.4,-4.6),[V(-4.9,1.31,-4.9),V(-4.65,1.25,-4.6),V(-4.1,.81,-4.4),V(-5.2,.81,-4.4),V(-6.8,2,-4.1),V(-6.8,2.2,-4.7)]);
-// Irregular, genuine mesh icicles with layered translucent material.
-function icicle(x,y,z,len,r){const seg=10,sides=8,p=[],idx=[];for(let j=0;j<=seg;j++){let t=j/seg,rr=r*Math.pow(1-t,.78)*R(.72,1.23)+.001;for(let k=0;k<sides;k++){let a=k/sides*Math.PI*2;p.push(x+Math.cos(a)*rr+.025*t*t,y-len*t,z+Math.sin(a)*rr+.018*Math.sin(t*3))}}for(let j=0;j<seg;j++)for(let k=0;k<sides;k++){let a=j*sides+k,b=j*sides+(k+1)%sides,c=a+sides,d=b+sides;idx.push(a,b,c,b,d,c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new T.Mesh(g,ice))}
-for(let i=0;i<48;i++)icicle(R(6.61,6.95),3.81,R(-8.1,8.1),R(.15,.83),R(.018,.075));for(let i=0;i<12;i++)icicle(R(1.15,1.85),4.03,R(-7.8,-6.4),R(.13,.5),R(.016,.047));
-tube([V(-2.6,4.02,-6),V(-2.4,3.46,-5.6),V(-2.1,3.15,-5.4),V(-1.9,3.65,-5.1)],.014,steel);
-scene.add(new T.HemisphereLight(0xc8d7e2,0x444034,1.1));const sun=new T.DirectionalLight(0xd0e3f0,2.5);sun.position.set(13,10,-6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-12,right:12,top:10,bottom:-10,near:.5,far:40});sun.shadow.bias=-.0002;scene.add(sun,sun.target);const fill=new T.PointLight(0xc0c7c0,10,12,2);fill.position.set(-1.5,3.9,-4);scene.add(fill);
-const flashlight=new T.SpotLight(0xf7edd5,0,23,.32,.6,1.7);flashlight.castShadow=true;flashlight.shadow.mapSize.set(512,512);scene.add(flashlight,flashlight.target);let lamp=false;$('light').onclick=()=>{lamp=!lamp;$('light').textContent='LIGHT '+(lamp?'ON':'OFF');$('light').setAttribute('aria-pressed',String(lamp))};
-function particles(n,b,c,size,fall){let a=new Float32Array(n*3),vel=[];for(let i=0;i<n;i++){a[i*3]=R(b[0],b[1]);a[i*3+1]=R(b[2],b[3]);a[i*3+2]=R(b[4],b[5]);vel.push(R(.3,1.3))}let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));scene.add(new T.Points(g,new T.PointsMaterial({color:c,size,transparent:true,opacity:.47,depthWrite:false})));return dt=>{for(let i=0;i<n;i++){a[i*3]+=dt*fall*.8*vel[i];a[i*3+1]-=dt*fall*vel[i];if(a[i*3]>b[1])a[i*3]=b[0];if(a[i*3+1]<b[2])a[i*3+1]=b[3]}g.attributes.position.needsUpdate=true}}
-const dust=particles(170,[-6.5,6.5,.3,4,-8,8],0xd5d9c9,.017,.024),snowfall=particles(800,[7.4,60,0,24,-40,40],0xe8f2f4,.065,.64);
-let audio=null;$('sound').onclick=async()=>{if(audio){await audio.close();audio=null;$('sound').textContent='SOUND OFF';$('sound').setAttribute('aria-pressed','false');return}try{audio=new AudioContext();await audio.resume();let b=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate),d=b.getChannelData(0),last=0;for(let i=0;i<d.length;i++){last=(last+.025*(Math.random()*2-1))/.997;d[i]=Math.max(-1,Math.min(1,last*.25))}let src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=b;src.loop=true;filter.type='lowpass';filter.frequency.value=270;gain.gain.value=.18;src.connect(filter).connect(gain).connect(audio.destination);src.start();$('sound').textContent='SOUND ON';$('sound').setAttribute('aria-pressed','true')}catch(e){console.warn(e);audio=null}};
-const monument=await buildMonument(scene,loader);views=monument.views.concat(views.map((v,i)=>({...v,name:['04 / CONTROL ROOM','05 / LEGACY WORKSTATION','06 / WINDOW','07 / RELOCATION'][i]})));let exterior=true;camera.position.copy(views[0].p);look.copy(views[0].t);let dx=0,dy=0,drag=false,sx=0,sy=0,down;const canvas=renderer.domElement,ray=new T.Raycaster(),interactive=[notice];
-function setView(i){let next=(i+views.length)%views.length;let outside=next<3;if(outside!==exterior||reduced){camera.position.copy(views[next].p);look.copy(views[next].t)}exterior=outside;view=next;dx=dy=0;monument.group.visible=outside;scene.background.set(outside?0x293734:0x9ca9ad);scene.fog.color.set(outside?0x303d38:0x89969a);scene.fog.density=outside?.008:.023;renderer.toneMappingExposure=outside?.95:1.2;sun.intensity=outside?0:2.5;document.body.classList.toggle('exterior',outside);$('view').textContent='VIEW 0'+(view+1)+' / 07';$('hint').textContent=views[view].name+' · DRAG TO LOOK'}setView(0);$('view').onclick=()=>setView(view+1);
-canvas.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;down=[sx,sy];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;dx=T.MathUtils.clamp(dx+(e.clientX-sx)*.004,-.65,.65);dy=T.MathUtils.clamp(dy+(e.clientY-sy)*.003,-.32,.32);sx=e.clientX;sy=e.clientY});canvas.addEventListener('pointerup',e=>{drag=false;if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera);if(!exterior&&monitor&&ray.intersectObject(monitor,true).length){openTerminal();return}let hits=exterior?[]:ray.intersectObjects(interactive);if(hits.length){if(hits[0].object.userData.terminal)openTerminal();else location.href='https://oakvx.github.io/'}});canvas.addEventListener('pointercancel',()=>drag=false);
-document.addEventListener('keydown',e=>{if($('terminal').open||/INPUT|BUTTON|A/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')setView(view+1);if(e.key==='ArrowLeft')setView(view-1);if(e.key.toLowerCase()==='f')$('light').click()});
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-let running=true,frame=0,last=performance.now(),samples=0,total=0;const aim=V(0,0,0);function render(now){if(!running)return;frame=requestAnimationFrame(render);if(document.hidden){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;const a=reduced?1:1-Math.exp(-dt*2.7);camera.position.lerp(views[view].p,a);look.lerp(views[view].t,a);aim.copy(look).add(V(dx*(exterior?28:7),-dy*(exterior?28:7),0));camera.lookAt(aim);flashlight.position.copy(camera.position);flashlight.target.position.copy(camera.position).add(camera.getWorldDirection(V(0,0,0)).multiplyScalar(8));flashlight.intensity=lamp?85:0;if(!reduced){if(exterior)monument.tick(dt,now);else{dust(dt);snowfall(dt)}fill.intensity=10+.3*Math.sin(now*.0017)+.09*Math.sin(now*.013)}renderer.render(scene,camera);total+=dt*1000;if(++samples===120){if(total/samples>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));resize()}samples=0;total=0}}
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;cancelAnimationFrame(frame);document.body.classList.remove('ready');$('status').textContent='Graphics context lost. Archive remains available.'});canvas.addEventListener('webglcontextrestored',()=>location.reload());for(let id of ['view','light','sound'])$(id).disabled=false;document.body.classList.add('ready');frame=requestAnimationFrame(render);addEventListener('pagehide',e=>{if(e.persisted)return;running=false;cancelAnimationFrame(frame);let gs=new Set(),ms=new Set(),ts=new Set();scene.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(let m of [].concat(o.material))ms.add(m)});for(let m of ms){for(let k in m)if(m[k]?.isTexture)ts.add(m[k]);m.dispose()}for(let g of gs)g.dispose();for(let t of ts)t.dispose();scene.environment.dispose();renderer.dispose();if(audio)audio.close()},{once:true});
+import {buildMonument} from './monument.js';
+
+export async function start(){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const scene=new T.Scene();
+ scene.background=new T.Color(0x293734);
+ scene.fog=new T.FogExp2(0x303d38,.008);
+ const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.toneMapping=T.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=.95;
+ renderer.outputColorSpace=T.SRGBColorSpace;
+ const world=document.getElementById('world');
+ world.append(renderer.domElement);
+ const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
+ const environment=pmrem.fromScene(room,.04);
+ scene.environment=environment.texture;scene.environmentIntensity=.22;
+ room.dispose();pmrem.dispose();
+ scene.add(new T.HemisphereLight(0xa6c2bf,0x353a30,.65));
+ const camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,420);
+ const monument=await buildMonument(scene,new GLTFLoader());
+ const views=monument.views.slice(0,3);
+ if(views.length!==3)throw Error('Three exterior viewpoints are required');
+ camera.position.copy(views[0].p);
+ const target=views[0].t.clone(),position=new T.Vector3(),look=new T.Vector3();
+ camera.lookAt(target);
+ document.body.classList.add('ready');
+ const sections=[...document.querySelectorAll('.view')];
+ let stops=[],progress=0,desired=0,frame=0,running=true,last=performance.now(),frames=0,total=0;
+ function updateProgress(){
+   const y=window.scrollY;
+   if(y<=stops[0])desired=0;
+   else if(y>=stops[2])desired=2;
+   else {const i=y<stops[1]?0:1;desired=i+(y-stops[i])/Math.max(1,stops[i+1]-stops[i]);}
+   if(reduced.matches)desired=Math.round(desired);
+ }
+ function resize(){
+   camera.aspect=innerWidth/innerHeight;
+   camera.fov=camera.aspect<.8?70:54;
+   camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+   stops=sections.map(el=>el.getBoundingClientRect().top+window.scrollY);
+   updateProgress();
+ }
+ resize();progress=desired;
+ window.addEventListener('resize',resize);
+ window.addEventListener('scroll',updateProgress,{passive:true});
+ function render(now){
+   if(!running)return;
+   frame=requestAnimationFrame(render);
+   if(document.hidden){last=now;return}
+   const dt=Math.min(.05,(now-last)/1000);last=now;
+   progress=reduced.matches?desired:T.MathUtils.lerp(progress,desired,1-Math.exp(-dt*7));
+   const i=Math.min(1,Math.floor(progress)),t=T.MathUtils.clamp(progress-i,0,1);
+   const easing=t*t*(3-2*t);
+   position.copy(views[i].p).lerp(views[i+1].p,easing);
+   look.copy(views[i].t).lerp(views[i+1].t,easing);
+   camera.position.copy(position);target.copy(look);camera.lookAt(target);
+   if(!reduced.matches)monument.tick(dt,now);
+   renderer.render(scene,camera);
+   total+=dt*1000;
+   if(++frames===120){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderer.setSize(innerWidth,innerHeight)}frames=0;total=0;}
+ }
+ const canvas=renderer.domElement;
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();running=false;cancelAnimationFrame(frame);document.body.classList.remove('ready');document.getElementById('status').textContent='Ambiente 3D non disponibile.'});
+ canvas.addEventListener('webglcontextrestored',()=>location.reload());
+ window.addEventListener('pagehide',event=>{
+   if(event.persisted)return;
+   running=false;cancelAnimationFrame(frame);
+   window.removeEventListener('scroll',updateProgress);window.removeEventListener('resize',resize);
+   const geometries=new Set(),materials=new Set(),textures=new Set();
+   scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of [].concat(o.material))materials.add(m)});
+   for(const m of materials){for(const key in m)if(m[key]?.isTexture)textures.add(m[key]);m.dispose()}
+   for(const g of geometries)g.dispose();for(const t of textures)t.dispose();environment.dispose();renderer.dispose();
+ },{once:true});
+ frame=requestAnimationFrame(render);
 }

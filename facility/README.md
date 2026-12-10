@@ -1,15 +1,7 @@
 # Facility 07
 
-The former portfolio is archived at `legacy-2025.html`. The new site uses Three.js 0.170.0 with GLTFLoader. The architectural shell is an original authored glTF. The six CC0 Poly Haven prop bundles are vendored in `assets/` with their original glTF files, geometry buffers and 1K PBR textures. Webs and ice are purpose-built procedural meshes.
+The active experience contains three exterior viewpoints of an abandoned Arctic industrial monument. Native vertical scrolling and scroll snapping control the camera; there is no HUD, terminal, flashlight, audio toggle, or interior scene. The relocation URL is a plain HTML link and works without WebGL or JavaScript.
 
-## Run locally
+The Russian title means “Nobody is here anymore”; the facade reads “Closed”. The site uses an industrial architectural aesthetic without political symbols or slogans.
 
-From the repository root, run `python3 -m http.server 8000` and open `http://localhost:8000/`. The page uses Three.js from a version-pinned CDN. Run `python3 facility/vendor_assets.py` only to refresh the upstream model bundles. The browser tries local models first; no primitive stand-ins are used when prop downloads fail.
-
-The relocation link is always a plain HTML link and the legacy archive remains accessible if WebGL fails. Model orientation, lighting and camera composition still require visual browser verification.
-
-## Credits
-
-Asset credits and source URLs are in `assets/manifest.json`. Concrete Wall 005 texture: Poly Haven, CC0. Three.js: MIT.
-
-Vendored assets: desk, chair, rack, power box, CRT television, industrial pipe lamp. The asset vendoring workflow completed successfully.
+The original portfolio remains preserved at `legacy-2025.html`. Earlier interior model bundles remain in the repository as archival assets but are not loaded by the current scene. The monument is loaded from `assets/monument.gltf` (instanced glTF 2.0); fire, smoke, and embers are animated in real time using GLSL. Three.js 0.170.0 is version-pinned through the import map. Serve the repository over HTTP for local testing.
