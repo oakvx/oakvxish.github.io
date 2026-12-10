@@ -1,0 +1,31 @@
+name: Vendor Facility 07 models
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'facility/assets/manifest.json'
+      - 'facility/vendor_assets.py'
+      - '.github/workflows/facility-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: facility-assets-main
+  cancel-in-progress: false
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download original glTF assets
+        run: python3 facility/vendor_assets.py
+      - name: Commit verified model bundles
+        run: |
+          git add facility/assets/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vendor CC0 glTF models and PBR textures for Facility 07"
+          git push origin HEAD:main
