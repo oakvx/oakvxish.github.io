@@ -1,6 +1,6 @@
 import * as T from 'three';
 export async function loadIndustrialAssets(group,loader,monument){
- const manifests=await fetch('./facility/assets/manifest.json?v=10').then(r=>r.ok?r.json():[]).catch(()=>[]);
+ const manifests=await fetch('./facility/assets/manifest.json?v=11').then(r=>r.ok?r.json():[]).catch(()=>[]);
  const specs=manifests.filter(a=>a.scene==='exterior'&&a.id!=='apartmentfacade');
  const jobs=specs.map(async spec=>{
    try{
@@ -56,13 +56,13 @@ export async function loadIndustrialAssets(group,loader,monument){
         shift.makeTranslation(-mod.center.x,-mod.center.y,-mod.center.z);
         for(const piece of mod.pieces){
           let material=mats.get(piece.material);
-          if(!material){material=piece.material.clone();if(/glass/i.test(material.name)){material.color.set(0x151d1a);material.transparent=false;material.opacity=1;material.transmission=0;material.roughness=.64;material.metalness=.08;material.depthWrite=true;material.alphaTest=0;}else{material.color.multiplyScalar(.48);material.roughness=.83;}material.needsUpdate=true;mats.set(piece.material,material);}
+          if(!material){material=piece.material.clone();if(/glass/i.test(material.name)){material.color.set(0x343d3a);material.map=null;material.alphaMap=null;material.normalMap=null;material.roughnessMap=null;material.metalnessMap=null;material.aoMap=null;material.transparent=false;material.opacity=1;material.transmission=0;material.roughness=.34;material.metalness=.12;material.envMapIntensity=.45;material.depthWrite=true;material.alphaTest=0;}else{material.color.multiplyScalar(.48);material.roughness=.83;}material.needsUpdate=true;mats.set(piece.material,material);}
           const batch=new T.InstancedMesh(piece.geometry,material,mod.placements.length);
           for(let i=0;i<mod.placements.length;i++){
             const p=mod.placements[i];quat.setFromAxisAngle(axis,p.rot);pos.set(p.x,p.y,p.z);
             placement.compose(pos,quat,unit);scale.makeScale(p.w/mod.size.x,p.h/mod.size.y,.8);
             result.copy(placement).multiply(scale).multiply(shift).multiply(piece.matrixWorld);
-            batch.setMatrixAt(i,result);
+            batch.setMatrixAt(i,result);if(/glass/i.test(material.name)){const v=.24+.62*((i*17+mod.placements.length*3)%23)/22;batch.setColorAt(i,new T.Color(v,v*.98,v*.95));}
           }
           batch.castShadow=true;batch.receiveShadow=true;batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();group.add(batch);
         }

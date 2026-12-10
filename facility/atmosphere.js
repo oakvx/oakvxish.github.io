@@ -21,5 +21,5 @@ export function createAtmosphere(scene){
  });
  const plane=new T.PlaneGeometry(1,1);
  for(let i=0;i<36;i++){const p=new T.Mesh(plane,puddleMat);p.rotation.x=-Math.PI/2;p.position.set((r()-.5)*53,.095,22+r()*54);p.scale.set(.6+r()*3,1+r()*6,1);puddles.add(p)}
- return {setSky(texture,exposure){uniforms.uSky.value=texture;uniforms.uSkyExposure.value=exposure;uniforms.uHasSky.value=1;},tick(camera,time){sky.position.copy(camera.position);uniforms.uTime.value=time;uniforms.uFire.value=.9+.1*Math.sin(time*2.7)+.07*Math.sin(time*9.4)},dispose(){plane.dispose();puddleMat.dispose();sky.geometry.dispose();sky.material.dispose()}};
+ return {useRealReflections(enabled){puddles.visible=!enabled;},setSky(texture,exposure){uniforms.uSky.value=texture;uniforms.uSkyExposure.value=exposure;uniforms.uHasSky.value=1;},tick(camera,time){sky.position.copy(camera.position);uniforms.uTime.value=time;uniforms.uFire.value=.9+.1*Math.sin(time*2.7)+.07*Math.sin(time*9.4)},dispose(){plane.dispose();puddleMat.dispose();sky.geometry.dispose();sky.material.dispose()}};
 }

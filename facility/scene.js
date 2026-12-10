@@ -1,9 +1,10 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js?v=10';
-import {loadPhotographicSky} from './photographic.js?v=10';
-import {createAtmosphere} from './atmosphere.js?v=10';
+import {buildMonument} from './monument.js?v=11';
+import {loadPhotographicSky} from './photographic.js?v=11';
+import {createWetReflection} from './reflection.js?v=11';
+import {createAtmosphere} from './atmosphere.js?v=11';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -36,9 +37,12 @@ export async function start(){
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'';
  const software=/swiftshader|llvmpipe|software/i.test(gpu);
- if(software){renderer.shadowMap.enabled=false;renderer.setPixelRatio(1);}
+ const forceQuality=new URLSearchParams(location.search).get('quality')==='high';
+ const highQuality=(!software||forceQuality)&&!reduced.matches&&!matchMedia('(max-width: 600px)').matches;
+ let wetReflection=null;if(highQuality){wetReflection=createWetReflection(scene);atmosphere.useRealReflections(true);}
+ if(software){renderer.shadowMap.enabled=forceQuality;renderer.setPixelRatio(forceQuality?.8:1);}
  let composer=null,bloom=null;
- if(!software && !reduced.matches && !matchMedia('(max-width: 600px)').matches){
+ if(highQuality){
    composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
    bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.42,.88);
    composer.addPass(bloom);composer.addPass(new OutputPass());
@@ -84,10 +88,10 @@ export async function start(){
    look.copy(views[i].t).lerp(views[i+1].t,easing);
    camera.position.copy(position);target.copy(look);camera.lookAt(target);
    if(!reduced.matches)monument.tick(dt,now);
-   atmosphere.tick(camera,reduced.matches?0:now*.001);
+   atmosphere.tick(camera,reduced.matches?0:now*.001);if(wetReflection)wetReflection.tick(now*.001);
    draw();
    total+=elapsed*1000;
-   if(++frames===45){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderSize()}if(total/frames>38&&composer){bloom.dispose();composer.dispose();composer=null}frames=0;total=0;}
+   if(++frames===45){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderSize()}if(total/frames>38&&composer&&!forceQuality){bloom.dispose();composer.dispose();composer=null}if(total/frames>45&&wetReflection&&!forceQuality){wetReflection.dispose();wetReflection=null;atmosphere.useRealReflections(false)}frames=0;total=0;}
  }
  const canvas=renderer.domElement;
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();running=false;cancelAnimationFrame(frame);document.body.classList.remove('ready');document.getElementById('status').textContent='Ambiente 3D non disponibile.'});
@@ -96,6 +100,7 @@ export async function start(){
    if(event.persisted)return;
    running=false;cancelAnimationFrame(frame);
    window.removeEventListener('scroll',updateProgress);window.removeEventListener('resize',resize);
+   if(wetReflection){wetReflection.dispose();wetReflection=null;}
    const geometries=new Set(),materials=new Set(),textures=new Set();
    scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of [].concat(o.material))materials.add(m)});
    for(const m of materials){for(const key in m)if(m[key]?.isTexture)textures.add(m[key]);m.dispose()}

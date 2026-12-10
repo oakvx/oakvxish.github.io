@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {loadPhotographicGround} from './photographic.js?v=10';
-import {loadIndustrialAssets} from './industrial-assets.js?v=10';
-import {addExteriorDetails} from './details.js?v=10';
+import {loadPhotographicGround} from './photographic.js?v=11';
+import {loadIndustrialAssets} from './industrial-assets.js?v=11';
+import {addExteriorDetails} from './details.js?v=11';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export async function buildMonument(scene,loader){
- const group=new T.Group();group.position.z=-250;scene.add(group);
- const model=await loader.loadAsync('./facility/assets/monument.gltf?v=10');group.add(model.scene);
+ const group=new T.Group();group.position.z=-250;group.scale.x=1.2;scene.add(group);
+ const model=await loader.loadAsync('./facility/assets/monument.gltf?v=11');group.add(model.scene);
  addExteriorDetails(group);
  const industrial=loadIndustrialAssets(group,loader,model.scene);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');let s=717;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
@@ -74,5 +74,5 @@ export async function buildMonument(scene,loader){
  const fogMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:{value:0}},vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 v;uniform float time;void main(){float a=sin(v.x*20.+time*.13)*sin(v.x*9.-time*.07)*.12+.27;float fade=pow(sin(v.y*3.14159),2.)*pow(sin(v.x*3.14159),.4);gl_FragColor=vec4(.37,.45,.43,a*fade*.55);}`});
  for(let z of [25,42,60]){const fog=new T.Mesh(new T.PlaneGeometry(125,7),fogMat);fog.position.set(0,4,z);group.add(fog)}
  const count=1400,arr=new Float32Array(count*3);for(let i=0;i<count;i++){arr[i*3]=(r()-.5)*140;arr[i*3+1]=r()*110;arr[i*3+2]=-30+r()*130}const snowGeo=new T.BufferGeometry();snowGeo.setAttribute('position',new T.BufferAttribute(arr,3));const snow=new T.Points(snowGeo,new T.PointsMaterial({color:0xbaccc8,size:.095,transparent:true,opacity:.48,depthWrite:false}));group.add(snow);
- return {group,assetsReady:Promise.allSettled([industrial,ground]),views:[{p:V(29,2.1,-150),t:V(-2,57,-250),name:'01 / THE MONUMENT'},{p:V(-17,2.0,-203),t:V(0,34,-250),name:'02 / THE DEAD ENTRANCE'},{p:V(63,26,-199),t:V(0,86,-250),name:'03 / BURNING CROWN'}],tick(dt,now){fogMat.uniforms.time.value=now*.001;tickFire(now);for(let i=0;i<count;i++){arr[i*3]+=.42*dt;arr[i*3+1]-=(.6+(i%7)*.09)*dt;if(arr[i*3]>70)arr[i*3]=-70;if(arr[i*3+1]<0)arr[i*3+1]=110}snowGeo.attributes.position.needsUpdate=true}};
+ return {group,assetsReady:Promise.allSettled([industrial,ground]),views:[{p:V(37,3.1,-132),t:V(-2,50,-250),name:'01 / THE MONUMENT'},{p:V(-17,2.0,-203),t:V(0,34,-250),name:'02 / THE DEAD ENTRANCE'},{p:V(63,26,-199),t:V(0,86,-250),name:'03 / BURNING CROWN'}],tick(dt,now){fogMat.uniforms.time.value=now*.001;tickFire(now);for(let i=0;i<count;i++){arr[i*3]+=.42*dt;arr[i*3+1]-=(.6+(i%7)*.09)*dt;if(arr[i*3]>70)arr[i*3]=-70;if(arr[i*3+1]<0)arr[i*3+1]=110}snowGeo.attributes.position.needsUpdate=true}};
 }
