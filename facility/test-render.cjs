@@ -18,6 +18,7 @@ const assert=require('node:assert/strict');
   console.log('Warm flame-colored pixels in upper 70%:',fire);
   assert(fire>120,'No visibly warm rooftop flames detected');
   assert.equal(await page.locator('.view').count(),3);
+  assert.equal(await page.locator('body').getAttribute('data-facade-flames'),'0');
   assert.equal(await page.locator('.view .chapter').count(),2);
   assert.equal(await page.locator('#relocate').getAttribute('href'),'https://oakvx.github.io/');
   await page.mouse.move(400,380);await page.mouse.wheel(0,760);

@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {loadPhotographicGround} from './photographic.js?v=14';
-import {loadIndustrialAssets} from './industrial-assets.js?v=14';
-import {addExteriorDetails} from './details.js?v=14';
+import {loadPhotographicGround} from './photographic.js?v=15';
+import {loadIndustrialAssets} from './industrial-assets.js?v=15';
+import {addExteriorDetails} from './details.js?v=15';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export async function buildMonument(scene,loader){
  const group=new T.Group();group.position.z=-250;group.scale.x=1.2;scene.add(group);
- const model=await loader.loadAsync('./facility/assets/monument.gltf?v=14');group.add(model.scene);
- const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=14');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
+ const model=await loader.loadAsync('./facility/assets/monument.gltf?v=15');group.add(model.scene);
+ const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=15');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
  addExteriorDetails(group);
  const industrial=loadIndustrialAssets(group,loader,model.scene);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');let s=717;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
@@ -17,7 +17,7 @@ export async function buildMonument(scene,loader){
  for(let i=0;i<95;i++){let x=r()*1024,y=r()*1024;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<5;j++){x+=(r()-.5)*32;y+=6+r()*24;ctx.lineTo(x,y)}ctx.lineWidth=.8+r()*2;ctx.strokeStyle='rgba(20,25,22,.58)';ctx.stroke();}
  for(let i=0;i<130;i++){const x=r()*1024,y=r()*1024;ctx.fillStyle='rgba(194,199,184,.16)';ctx.fillRect(x,y,1+r()*4,12+r()*85)}
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
- model.scene.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;const m=o.material;if(m.name==='Concrete'||m.name==='Dark concrete'||m.name==='Wet pavement'){if(m.name==='Concrete')m.color.setRGB(.49,.53,.49);else if(m.name==='Dark concrete')m.color.setRGB(.28,.31,.28);else m.color.setRGB(.19,.21,.19);m.map=tex;m.bumpMap=tex;m.bumpScale=.22;m.onBeforeCompile=shader=>{shader.vertexShader='varying vec3 vWeatherPosition;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 weather=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nweather=instanceMatrix*weather;\n#endif\nvWeatherPosition=(modelMatrix*weather).xyz;\nvec3 worldFace=normal;\n#ifdef USE_INSTANCING\nworldFace=mat3(instanceMatrix)*worldFace;\n#endif\nworldFace=abs(normalize(mat3(modelMatrix)*worldFace));\nvec2 physicalUV=(worldFace.y>worldFace.x && worldFace.y>worldFace.z)?vWeatherPosition.xz:(worldFace.x>worldFace.z?vWeatherPosition.zy:vWeatherPosition.xy);\nphysicalUV*=0.5;\n#ifdef USE_MAP\nvMapUv=physicalUV;\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv=physicalUV;\n#endif\n#ifdef USE_ROUGHNESSMAP\nvRoughnessMapUv=physicalUV;\n#endif\n#ifdef USE_BUMPMAP\nvBumpMapUv=physicalUV;\n#endif');shader.fragmentShader='varying vec3 vWeatherPosition;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 p=vWeatherPosition;float stain=sin(p.x*3.1+sin(p.z*1.3)*2.0)*sin(p.y*.075+1.4)+.48*sin(p.x*12.7+p.z*8.2);float weatherPatch=sin(p.x*.62+p.z*.48)*sin(p.y*.38+p.x*.15);diffuseColor.rgb*=mix(.48,1.35,smoothstep(-.8,.9,stain+weatherPatch*.65));float soot=smoothstep(56.,88.,p.y)*smoothstep(-.2,.7,sin(p.x*.62+sin(p.y*.19)));diffuseColor.rgb*=1.-soot*.6;');};m.needsUpdate=true}if(m.name==='Wet pavement'){m.roughness=.29;m.metalness=.18;}if(m.name==='Dirty glass'){m.color.multiplyScalar(.33);m.roughness=.62;m.metalness=.08;}if(m.name==='Sodium light'){m.emissiveIntensity=.24;m.color.set(0x483027)}}});
+ model.scene.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;const m=o.material;if(m.name==='Concrete'||m.name==='Dark concrete'||m.name==='Wet pavement'){if(m.name==='Concrete')m.color.setRGB(.49,.53,.49);else if(m.name==='Dark concrete')m.color.setRGB(.28,.31,.28);else m.color.setRGB(.19,.21,.19);m.map=tex;m.bumpMap=tex;m.bumpScale=.22;m.onBeforeCompile=shader=>{shader.vertexShader='varying vec3 vWeatherPosition;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 weather=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nweather=instanceMatrix*weather;\n#endif\nvWeatherPosition=(modelMatrix*weather).xyz;\nvec3 worldFace=normal;\n#ifdef USE_INSTANCING\nworldFace=mat3(instanceMatrix)*worldFace;\n#endif\nworldFace=abs(normalize(mat3(modelMatrix)*worldFace));\nvec2 physicalUV=(worldFace.y>worldFace.x && worldFace.y>worldFace.z)?vWeatherPosition.xz:(worldFace.x>worldFace.z?vWeatherPosition.zy:vWeatherPosition.xy);\nphysicalUV*=0.5;\n#ifdef USE_MAP\nvMapUv=physicalUV;\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv=physicalUV;\n#endif\n#ifdef USE_ROUGHNESSMAP\nvRoughnessMapUv=physicalUV;\n#endif\n#ifdef USE_BUMPMAP\nvBumpMapUv=physicalUV;\n#endif');shader.fragmentShader='varying vec3 vWeatherPosition;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 p=vWeatherPosition;float stain=sin(p.x*3.1+sin(p.z*1.3)*2.0)*sin(p.y*.075+1.4)+.48*sin(p.x*12.7+p.z*8.2);float weatherPatch=sin(p.x*.62+p.z*.48)*sin(p.y*.38+p.x*.15);diffuseColor.rgb*=mix(.48,1.35,smoothstep(-.8,.9,stain+weatherPatch*.65));float soot=smoothstep(56.,88.,p.y)*smoothstep(-.2,.7,sin(p.x*.62+sin(p.y*.19)));diffuseColor.rgb*=1.-soot*.6;');};m.needsUpdate=true}if(m.name==='Wet pavement'){m.roughness=.29;m.metalness=.18;}if(m.name==='Dirty glass'){m.color.multiplyScalar(.33);m.roughness=.62;m.metalness=.08;}if(m.name==='Sodium light'){m.emissiveIntensity=0;m.color.set(0x25231f)}}});
 
 // Optional local PBR maps. Procedural weathering stays available until the asset bundle is loaded.
  const pbrLoader=new T.TextureLoader();
@@ -50,7 +50,7 @@ export async function buildMonument(scene,loader){
  vec3 col=mix(vec3(.91,.028,.002),vec3(1.,.37,.015),smoothstep(.05,.52,heat));
  col=mix(col,vec3(1.,.75,.24),smoothstep(.57,.98,heat));
  gl_FragColor=vec4(col,alpha*.76);}`;
- const firePoints=Array.from({length:32},(_,i)=>({x:-18+r()*36,z:-13+r()*18,y:88,h:7+r()*13,w:5+r()*6}));for(const [x,y,z] of (model.parser.json.extras?.fireWindows||[]))firePoints.push({x,y,z:z+.15,h:2.4+r()*2.9,w:1.9+r()*.9});
+ const firePoints=Array.from({length:32},(_,i)=>({x:-18+r()*36,z:-13+r()*18,y:88,h:7+r()*13,w:5+r()*6}));
  for(const {x,y,z,h,w} of firePoints){
    const phase=r()*20;
    const mat=new T.ShaderMaterial({uniforms:{time:clock,phase:{value:phase}},vertexShader:vertex,fragmentShader:fragment,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.NormalBlending,toneMapped:false});
@@ -72,15 +72,26 @@ export async function buildMonument(scene,loader){
    ctx.putImageData(im,0,0);return new T.CanvasTexture(c);
  }
  const smokeTex=softTexture(true),glowTex=softTexture(false);
+ // The lower facade remains unlit. Only subtle soot traces remain above the damaged openings.
+ const sootCanvas=document.createElement('canvas');sootCanvas.width=128;sootCanvas.height=256;
+ const sc=sootCanvas.getContext('2d');
+ for(let i=0;i<85;i++){const x=64+(r()-.5)*68,y=35+r()*205,rx=5+r()*21,ry=12+r()*37;
+   const grad=sc.createRadialGradient(x,y,0,x,y,rx);grad.addColorStop(0,'rgba(9,12,10,.17)');grad.addColorStop(1,'rgba(9,12,10,0)');
+   sc.save();sc.translate(x,y);sc.scale(1,ry/rx);sc.translate(-x,-y);sc.fillStyle=grad;sc.fillRect(x-rx,y-rx,2*rx,2*rx);sc.restore();
+ }
+ const sootMap=new T.CanvasTexture(sootCanvas);sootMap.colorSpace=T.SRGBColorSpace;
+ const sootMat=new T.MeshBasicMaterial({map:sootMap,transparent:true,opacity:.43,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ for(const [x,y,z] of model.parser.json.extras?.scorchedWindows||[]){const stain=new T.Mesh(new T.PlaneGeometry(1.7,3.8),sootMat);stain.position.set(x,y+3.1,z+.02);group.add(stain);}
+ group.userData.facadeFlames=0;
  for(let i=0;i<62;i++){const mat=new T.SpriteMaterial({map:smokeTex,color:0x080a09,transparent:true,opacity:.65,depthWrite:false,toneMapped:false});const sprite=new T.Sprite(mat);group.add(sprite);sprite.renderOrder=3;smoke.push({sprite,x:-17+r()*34,z:-12+r()*16,phase:r(),speed:.038+r()*.02,angle:r()*6.28})}
  for(let i=0;i<8;i++){const mat=new T.SpriteMaterial({map:glowTex,color:0xff6419,opacity:.35,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});const sprite=new T.Sprite(mat);sprite.position.set(-18+i*5.2,93,-1);sprite.scale.set(18,20,1);sprite.renderOrder=4;group.add(sprite)}
  const amber=new T.PointLight(0xff6214,16000,75,2);amber.position.set(0,94,0);group.add(amber);
  for(let i=0;i<5;i++){const l=new T.PointLight(0xff8a30,4800,30,2);l.position.set(-15+i*7.5,91+i%2*4,2);group.add(l);fireLights.push(l);}
  // GPU-driven ember particles, independent lifetimes, glowing irregular trajectories.
  const emberCount=720,ep=new Float32Array(emberCount*3),ph=new Float32Array(emberCount*3);
- for(let i=0;i<emberCount;i++){ep[i*3]=-17+r()*34;ep[i*3+1]=i<460?88+r()*9:48+r()*45;ep[i*3+2]=-12+r()*17;ph[i*3]=r();ph[i*3+1]=.55+r()*1.8;ph[i*3+2]=r()*6.283;}
+ for(let i=0;i<emberCount;i++){ep[i*3]=-17+r()*34;ep[i*3+1]=88+r()*9;ep[i*3+2]=-12+r()*17;ph[i*3]=r();ph[i*3+1]=.55+r()*1.8;ph[i*3+2]=r()*6.283;}
  const eg=new T.BufferGeometry();eg.setAttribute('position',new T.BufferAttribute(ep,3));eg.setAttribute('aPhase',new T.BufferAttribute(ph,3));
- const em=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{time:{value:0}},vertexShader:`attribute vec3 aPhase;uniform float time;varying float vGlow;void main(){float age=fract(aPhase.x+time*(.08+aPhase.y*.045));vec3 p=position;p.y+=age*(position.y<88.?-26.:12.+aPhase.y*10.);p.x+=age*age*10.+sin(age*12.+aPhase.z)*age*2.;p.z+=sin(age*8.+aPhase.z)*age*4.;vGlow=smoothstep(0.,.1,age)*(1.-smoothstep(.55,1.,age));vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(210./max(1.,-mv.z)*aPhase.y,1.,5.);}`,fragmentShader:`varying float vGlow;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(1.,.32+.36*(1.-d),.04,vGlow*pow(1.-d,2.));}`});
+ const em=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{time:{value:0}},vertexShader:`attribute vec3 aPhase;uniform float time;varying float vGlow;void main(){float age=fract(aPhase.x+time*(.08+aPhase.y*.045));vec3 p=position;p.y+=age*(12.+aPhase.y*10.);p.x+=age*age*10.+sin(age*12.+aPhase.z)*age*2.;p.z+=sin(age*8.+aPhase.z)*age*4.;vGlow=smoothstep(0.,.1,age)*(1.-smoothstep(.55,1.,age));vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(210./max(1.,-mv.z)*aPhase.y,1.,5.);}`,fragmentShader:`varying float vGlow;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(1.,.32+.36*(1.-d),.04,vGlow*pow(1.-d,2.));}`});
  const embers=new T.Points(eg,em);embers.frustumCulled=false;embers.renderOrder=6;group.add(embers);
  function tickFire(now){const t=now*.001;clock.value=t;em.uniforms.time.value=t;for(const f of flames){const v=1+.22*Math.sin(t*4.3+f.phase)+.12*Math.sin(t*8.7+f.phase*2.);f.pivot.scale.set(1+.12*Math.sin(t*2+f.phase),v,1);f.pivot.rotation.z=.06*Math.sin(t*2.8+f.phase)-.07;}for(const s of smoke){const age=(s.phase+t*s.speed)%1,spread=13+age*42;s.sprite.position.set(s.x+age*age*53+Math.sin(age*7+s.angle)*age*5,94+age*59,s.z+age*8);s.sprite.scale.set(spread,spread*1.1,1);s.sprite.material.rotation=s.angle+age*.5;s.sprite.material.opacity=.93*Math.min(1,age*12)*(1-Math.pow(age,3.2));s.sprite.material.color.setRGB(.014+.035*Math.pow(1-age,4),.017+.012*Math.pow(1-age,4),.016+.002*Math.pow(1-age,4));}amber.intensity=16000+3000*Math.sin(t*2.1)+1200*Math.sin(t*6.3);fireLights.forEach((l,i)=>{l.intensity=4800+1800*Math.sin(t*(3.1+i*.7)+i*2.6)});}tickFire(0);
 
