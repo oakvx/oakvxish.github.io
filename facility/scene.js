@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {createRayTracing} from './raytracing.js?v=16';
-import {buildMonument} from './monument.js?v=16';
-import {loadPhotographicSky} from './photographic.js?v=16';
-import {createWetReflection} from './reflection.js?v=16';
-import {createAtmosphere} from './atmosphere.js?v=16';
+import {createRayTracing} from './raytracing.js?v=17';
+import {buildMonument} from './monument.js?v=17';
+import {loadPhotographicSky} from './photographic.js?v=17';
+import {createWetReflection} from './reflection.js?v=17';
+import {createAtmosphere} from './atmosphere.js?v=17';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -40,10 +40,12 @@ export async function start(){
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'';
  const software=/swiftshader|llvmpipe|software/i.test(gpu);
- const forceQuality=new URLSearchParams(location.search).get('quality')==='high';
+ const quality=new URLSearchParams(location.search).get('quality');
+ const forceQuality=quality==='high',lowQuality=quality==='low';
+ monument.fire.setQuality(lowQuality||software&&!forceQuality);
  const rtOption=new URLSearchParams(location.search).get('rt');
  const forceRT=rtOption==='1';
- const highQuality=(!software||forceQuality)&&!reduced.matches&&!matchMedia('(max-width: 600px)').matches;
+ const highQuality=!lowQuality&&(!software||forceQuality)&&!reduced.matches&&!matchMedia('(max-width: 600px)').matches;
  let wetReflection=null;if(highQuality){wetReflection=createWetReflection(scene);atmosphere.useRealReflections(true);}
  if(software){renderer.shadowMap.enabled=forceQuality;renderer.setPixelRatio(forceQuality?.8:1);}
  let composer=null,bloom=null,fxaa=null;
@@ -69,6 +71,7 @@ export async function start(){
  document.body.dataset.realWindows=String(monument.group.userData.realWindows||0);
  document.body.dataset.roofInstances=String(monument.group.userData.roofInstances||0);
  document.body.dataset.facadeFlames=String(monument.group.userData.facadeFlames);
+ document.body.dataset.volumetricFire=String(monument.group.userData.volumetricFire);
  document.body.classList.add('ready');
  const sections=[...document.querySelectorAll('.view')];
  let stops=[],progress=0,desired=0,frame=0,running=true,last=performance.now(),frames=0,total=0;
@@ -114,6 +117,7 @@ export async function start(){
    running=false;cancelAnimationFrame(frame);
    window.removeEventListener('scroll',updateProgress);window.removeEventListener('resize',resize);
    if(raytracing){raytracing.dispose();raytracing=null;}if(wetReflection){wetReflection.dispose();wetReflection=null;}
+   monument.fire.dispose();
    const geometries=new Set(),materials=new Set(),textures=new Set();
    scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of [].concat(o.material))materials.add(m)});
    for(const m of materials){for(const key in m)if(m[key]?.isTexture)textures.add(m[key]);m.dispose()}

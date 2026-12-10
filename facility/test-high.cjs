@@ -11,6 +11,7 @@ const assert=require('node:assert/strict');
   assert.equal(await page.locator('body').getAttribute('data-init-error'),null,'Scene initialization failed: '+errors.join('\n'));
  assert.equal(await page.locator('body').getAttribute('data-raytracing'),'active');
  const triangles=Number(await page.locator('body').getAttribute('data-ray-triangles'));assert(triangles>10000);console.log('Ray-traced triangles:',triangles);
+ assert(Number(await page.locator('body').getAttribute('data-volumetric-fire'))>=10,'Volumetric fire not installed');
  await page.waitForTimeout(1000);
  const bytes=await page.screenshot({path:'/tmp/facility-high.png',timeout:120000});
  const png=PNG.sync.read(bytes);let fire=0;
