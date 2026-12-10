@@ -1,25 +1,30 @@
 import * as T from 'three';
-import {createVolumetricFire} from './volumetric-fire.js?v=24';
-import {addPhotographicRubble} from './rubble.js?v=24';
-import {loadPhotographicGround} from './photographic.js?v=24';
-import {loadIndustrialAssets} from './industrial-assets.js?v=24';
-import {addExteriorDetails} from './details.js?v=24';
+import {createVolumetricFire} from './volumetric-fire.js?v=25';
+import {addPhotographicRubble} from './rubble.js?v=25';
+import {loadPhotographicGround} from './photographic.js?v=25';
+import {loadIndustrialAssets} from './industrial-assets.js?v=25';
+import {addExteriorDetails} from './details.js?v=25';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export async function buildMonument(scene,loader,{lite=false}={}){
  const group=new T.Group();group.position.z=-250;group.scale.x=1.2;scene.add(group);
- const model=await loader.loadAsync('./facility/assets/monument.gltf?v=24');group.add(model.scene);
- const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=24');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
+ const model=await loader.loadAsync('./facility/assets/monument.gltf?v=25');group.add(model.scene);
+ const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=25');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
  addExteriorDetails(group,{lite});
- const perimeter=loader.loadAsync('./facility/assets/perimeter.gltf?v=24').then(asset=>{asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});group.add(asset.scene);group.userData.perimeterInstances=asset.parser.json.extras.instances;}).catch(error=>{console.warn('Perimeter assets unavailable',error);group.userData.perimeterInstances=0;});
+ const perimeter=loader.loadAsync('./facility/assets/perimeter.gltf?v=25').then(asset=>{asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});group.add(asset.scene);group.userData.perimeterInstances=asset.parser.json.extras.instances;}).catch(error=>{console.warn('Perimeter assets unavailable',error);group.userData.perimeterInstances=0;});
  const industrial=loadIndustrialAssets(group,loader,model.scene,{lite});
- const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');let s=717;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
+ let s=717;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
  const R=(min,max)=>min+(max-min)*r();
+ let tex=null;
+ if(!lite){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');
  const img=ctx.createImageData(1024,1024);for(let i=0;i<img.data.length;i+=4){const x=(i/4)%1024,y=Math.floor(i/4096),v=145+37*Math.sin(x*.018)*Math.cos(y*.014)+19*Math.sin(x*.092+y*.04)+r()*48;img.data[i]=v;img.data[i+1]=v*.98;img.data[i+2]=v*.91;img.data[i+3]=255}ctx.putImageData(img,0,0);
  for(let i=0;i<210;i++){const x=r()*1024,y=r()*1024,w=2+r()*22,h=40+r()*330;const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'rgba(20,29,25,.45)');g.addColorStop(1,'rgba(20,29,25,0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}
  // Spalled areas, diagonal cracks and vertical mineral deposits.
  for(let i=0;i<95;i++){let x=r()*1024,y=r()*1024;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<5;j++){x+=(r()-.5)*32;y+=6+r()*24;ctx.lineTo(x,y)}ctx.lineWidth=.8+r()*2;ctx.strokeStyle='rgba(20,25,22,.58)';ctx.stroke();}
  for(let i=0;i<130;i++){const x=r()*1024,y=r()*1024;ctx.fillStyle='rgba(194,199,184,.16)';ctx.fillRect(x,y,1+r()*4,12+r()*85)}
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
+ tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
+
+ }
  model.scene.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;const m=o.material;if(m.name==='Concrete'||m.name==='Dark concrete'||m.name==='Wet pavement'){if(m.name==='Concrete')m.color.setRGB(.49,.53,.49);else if(m.name==='Dark concrete')m.color.setRGB(.28,.31,.28);else m.color.setRGB(.19,.21,.19);m.map=tex;m.bumpMap=lite?null:tex;m.bumpScale=.22;m.onBeforeCompile=shader=>{shader.vertexShader='varying vec3 vWeatherPosition;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 weather=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nweather=instanceMatrix*weather;\n#endif\nvWeatherPosition=(modelMatrix*weather).xyz;\nvec3 worldFace=normal;\n#ifdef USE_INSTANCING\nworldFace=mat3(instanceMatrix)*worldFace;\n#endif\nworldFace=abs(normalize(mat3(modelMatrix)*worldFace));\nvec2 physicalUV=(worldFace.y>worldFace.x && worldFace.y>worldFace.z)?vWeatherPosition.xz:(worldFace.x>worldFace.z?vWeatherPosition.zy:vWeatherPosition.xy);\nphysicalUV*=0.5;\n#ifdef USE_MAP\nvMapUv=physicalUV;\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv=physicalUV;\n#endif\n#ifdef USE_ROUGHNESSMAP\nvRoughnessMapUv=physicalUV;\n#endif\n#ifdef USE_BUMPMAP\nvBumpMapUv=physicalUV;\n#endif');shader.fragmentShader='varying vec3 vWeatherPosition;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 p=vWeatherPosition;float stain=sin(p.x*.71+sin(p.z*.43)*2.0)*sin(p.y*.049+1.4)+.18*sin(p.x*3.7+p.z*2.2);float weatherPatch=sin(p.x*.23+p.z*.19)*sin(p.y*.19+p.x*.11);diffuseColor.rgb*=mix(.66,1.23,smoothstep(-.8,.9,stain+weatherPatch*.65));float soot=smoothstep(56.,88.,p.y)*smoothstep(-.2,.7,sin(p.x*.62+sin(p.y*.19)));diffuseColor.rgb*=1.-soot*.6;');};m.needsUpdate=true}if(m.name==='Wet pavement'){m.roughness=.29;m.metalness=.18;}if(m.name==='Dirty glass'){m.color.multiplyScalar(.33);m.roughness=.62;m.metalness=.08;}if(m.name==='Sodium light'){m.emissiveIntensity=0;m.color.set(0x25231f)}}});
 
 // Optional local PBR maps. Procedural weathering stays available until the asset bundle is loaded.
@@ -39,15 +44,15 @@ export async function buildMonument(scene,loader,{lite=false}={}){
  group.userData.volumetricFire=fire.count;
  const rubble=lite?Promise.resolve():addPhotographicRubble(group);
  function softTexture(smokeMode){
-   const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d'),im=ctx.createImageData(256,256);
+   const size=lite?128:256,c=document.createElement('canvas');c.width=c.height=size;const ctx=c.getContext('2d'),im=ctx.createImageData(size,size);
    const hash=(x,y)=>{const a=Math.sin(x*127.1+y*311.7)*43758.5453;return a-Math.floor(a)};
    const noise=(x,y)=>{let ix=Math.floor(x),iy=Math.floor(y),u=x-ix,v=y-iy;u=u*u*(3-2*u);v=v*v*(3-2*v);return (hash(ix,iy)*(1-u)+hash(ix+1,iy)*u)*(1-v)+(hash(ix,iy+1)*(1-u)+hash(ix+1,iy+1)*u)*v};
    const fbm=(x,y)=>noise(x,y)*.53+noise(x*2.03+17,y*2.03-9)*.26+noise(x*4.11-7,y*4.11+11)*.14+noise(x*8.15,y*8.15)*.07;
-   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
-     const dx=(x-127.5)/128,dy=(y-127.5)/128,dist=Math.hypot(dx,dy),n=fbm(dx*5+12,dy*5+17);
+   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+     const dx=(x+.5)/size*2-1,dy=(y+.5)/size*2-1,dist=Math.hypot(dx,dy),n=smokeMode?fbm(dx*5+12,dy*5+17):0;
      let alpha=smokeMode?Math.max(0,1-Math.pow(dist,1.4))*Math.max(0,Math.min(1,(n-.22)*1.8)):Math.pow(Math.max(0,1-dist),2.8);
      if(smokeMode)alpha*=Math.max(0,1-Math.pow(dist,5));
-     const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=255;im.data[i+3]=Math.round(alpha*255);
+     const i=(y*size+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=255;im.data[i+3]=Math.round(alpha*255);
    }
    ctx.putImageData(im,0,0);return new T.CanvasTexture(c);
  }
@@ -84,8 +89,11 @@ export async function buildMonument(scene,loader,{lite=false}={}){
  return {group,rayRoots:[model.scene,roof.scene],fire,assetsReady:Promise.allSettled([industrial,ground,rubble,perimeter,concrete]).then(()=>{
   if(!lite)return;
   // Retain original architecture and textures, use a cheaper diffuse lighting model.
-  const cache=new Map();group.traverse(o=>{if(!o.isMesh||!o.material?.isMeshStandardMaterial||o.material.transparent)return;const old=o.material;
-   if(!cache.has(old)){const mat=new T.MeshLambertMaterial({name:old.name,color:old.color,map:old.map,side:old.side,vertexColors:old.vertexColors,emissive:old.emissive,emissiveIntensity:old.emissiveIntensity});mat.onBeforeCompile=old.onBeforeCompile;cache.set(old,mat);}o.material=cache.get(old);
+  const cache=new Map(),resized=new Set();group.traverse(o=>{if(!o.isMesh||!o.material?.isMeshStandardMaterial||o.material.transparent)return;const old=o.material;
+   if(!cache.has(old)){
+    const map=old.map,img=map?.image;
+    if(map&&!resized.has(map)){resized.add(map);if(img&&Math.max(img.width,img.height)>512){try{const scale=512/Math.max(img.width,img.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);map.image=c;map.anisotropy=1;map.needsUpdate=true;}catch{}}}
+    const mat=new T.MeshLambertMaterial({name:old.name,color:old.color,map:old.map,side:old.side,vertexColors:old.vertexColors,emissive:old.emissive,emissiveIntensity:old.emissiveIntensity});mat.onBeforeCompile=old.onBeforeCompile;cache.set(old,mat);}o.material=cache.get(old);
   });
  }),views:[{p:V(37,3.1,-132),t:V(-2,50,-250),name:'01 / THE MONUMENT'},{p:V(-17,2.0,-203),t:V(0,34,-250),name:'02 / THE DEAD ENTRANCE'},{p:V(50,44,-190),t:V(0,93,-250),name:'03 / BURNING CROWN'}],tick(dt,now){fogMat.uniforms.time.value=now*.001;tickFire(now);for(const mist of groundMist){mist.sprite.position.x=mist.x+Math.sin(now*.00014+mist.phase)*4;mist.sprite.material.opacity=.065+.025*Math.sin(now*.0003+mist.phase)}for(let i=0;i<count;i++){arr[i*3]+=.42*dt;arr[i*3+1]-=(.6+(i%7)*.09)*dt;if(arr[i*3]>70)arr[i*3]=-70;if(arr[i*3+1]<0)arr[i*3+1]=110}snowGeo.attributes.position.needsUpdate=true}};
 }

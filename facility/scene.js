@@ -1,13 +1,13 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {renderingProfile,pixelRatio} from './render-budget.js?v=24';
-import {createPortal} from './portal.js?v=24';
-import {createRayTracing} from './raytracing.js?v=24';
-import {buildMonument} from './monument.js?v=24';
-import {loadPhotographicSky} from './photographic.js?v=24';
-import {createWetReflection} from './reflection.js?v=24';
-import {createAtmosphere} from './atmosphere.js?v=24';
+import {renderingProfile,pixelRatio} from './render-budget.js?v=25';
+import {createPortal} from './portal.js?v=25';
+import {createRayTracing} from './raytracing.js?v=25';
+import {buildMonument} from './monument.js?v=25';
+import {loadPhotographicSky} from './photographic.js?v=25';
+import {createWetReflection} from './reflection.js?v=25';
+import {createAtmosphere} from './atmosphere.js?v=25';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -116,7 +116,7 @@ export async function start(){
  function render(now){
    if(!running)return;
    frame=requestAnimationFrame(render);
-   if(document.hidden){last=now;return}
+   if(document.hidden){last=now;lastDraw=0;frames=0;total=0;return}
    const elapsed=(now-last)/1000;const dt=Math.min(.15,elapsed);last=now;
    progress=reduced.matches?desired:T.MathUtils.lerp(progress,desired,1-Math.exp(-dt*7));
    const i=Math.min(1,Math.floor(progress)),t=T.MathUtils.clamp(progress-i,0,1);
@@ -127,7 +127,7 @@ export async function start(){
    drawn=false;
    if(!portal.step(dt,draw)){frames=0;total=0;lastDraw=0;return;}
    if(!drawn)return;
-   if(lastDrawGap<250){total+=lastDrawGap;frames++;}
+   total+=Math.min(500,lastDrawGap);frames++;
    if(frames>=30){
     const average=total/frames;
     document.body.dataset.measuredFps=(1000/average).toFixed(1);
@@ -137,7 +137,7 @@ export async function start(){
       if(raytracing){raytracing.dispose();raytracing=null;document.body.dataset.raytracing='adaptive-off';}
       else if(wetReflection){wetReflection.dispose();wetReflection=null;atmosphere.useRealReflections(false);}
       else if(composer){bloom.dispose();if(fxaa)fxaa.dispose();composer.dispose();composer=null;}
-      else if(renderer.getPixelRatio()>profile.minDpr+.04){resolutionScale*=.82;renderSize();}
+      else if(renderer.getPixelRatio()>profile.minDpr+.04){resolutionScale*=Math.max(.82,profile.minDpr/renderer.getPixelRatio());renderSize();}
       else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;monument.group.traverse(o=>{if(o.isMesh&&o.material)o.material.needsUpdate=true;});}
       else if(profile.lite){frameLimit=24;monument.fire.setQuality('minimum');}
       document.body.dataset.pixelRatio=renderer.getPixelRatio().toFixed(2);
