@@ -1,0 +1,12 @@
+{
+  "asset": "overcast_soil_puresky",
+  "source": "https://polyhaven.com/a/overcast_soil_puresky",
+  "license": "CC0-1.0",
+  "files": {
+    "sky.hdr": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/overcast_soil_puresky_2k.hdr",
+      "bytes": 4568000,
+      "sha256": "5414e1ac0c35e451d28595b2a2cba05e2ca301fdeb755b0a469408443093dafc"
+    }
+  }
+}
