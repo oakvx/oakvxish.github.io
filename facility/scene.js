@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js?v=11';
-import {loadPhotographicSky} from './photographic.js?v=11';
-import {createWetReflection} from './reflection.js?v=11';
-import {createAtmosphere} from './atmosphere.js?v=11';
+import {buildMonument} from './monument.js?v=12';
+import {loadPhotographicSky} from './photographic.js?v=12';
+import {createWetReflection} from './reflection.js?v=12';
+import {createAtmosphere} from './atmosphere.js?v=12';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -56,6 +56,7 @@ export async function start(){
  camera.lookAt(target);
  await Promise.allSettled([monument.assetsReady,photoReady]);
  document.body.dataset.realWindows=String(monument.group.userData.realWindows||0);
+ document.body.dataset.roofInstances=String(monument.group.userData.roofInstances||0);
  document.body.classList.add('ready');
  const sections=[...document.querySelectorAll('.view')];
  let stops=[],progress=0,desired=0,frame=0,running=true,last=performance.now(),frames=0,total=0;
