@@ -17,6 +17,7 @@ const assert=require('node:assert/strict');
   console.log('Warm flame-colored pixels in upper 70%:',fire);
   assert(fire>120,'No visibly warm rooftop flames detected');
   assert.equal(await page.locator('.view').count(),3);
+  assert.equal(await page.locator('.view .chapter').count(),2);
   assert.equal(await page.locator('#relocate').getAttribute('href'),'https://oakvx.github.io/');
   await page.mouse.wheel(0,760);await page.waitForTimeout(800);
   assert(await page.evaluate(()=>scrollY)>400,'Scrolling did not change view');

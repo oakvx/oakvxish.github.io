@@ -1,7 +1,12 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js?v=5';
+import {buildMonument} from './monument.js?v=6';
+import {createAtmosphere} from './atmosphere.js?v=6';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 export async function start(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,6 +28,18 @@ export async function start(){
  scene.add(new T.HemisphereLight(0xa6c2bf,0x353a30,.35));
  const camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,420);
  const monument=await buildMonument(scene,new GLTFLoader());
+ const atmosphere=createAtmosphere(scene);
+ const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+ const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'';
+ const software=/swiftshader|llvmpipe|software/i.test(gpu);
+ let composer=null,bloom=null;
+ if(!software && !reduced.matches && !matchMedia('(max-width: 600px)').matches){
+   composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+   bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.42,.88);
+   composer.addPass(bloom);composer.addPass(new OutputPass());
+ }
+ function draw(){if(composer)composer.render();else renderer.render(scene,camera)}
+ function renderSize(){renderer.setSize(innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight)}}
  const views=monument.views.slice(0,3);
  if(views.length!==3)throw Error('Three exterior viewpoints are required');
  camera.position.copy(views[0].p);
@@ -41,7 +58,7 @@ export async function start(){
  function resize(){
    camera.aspect=innerWidth/innerHeight;
    camera.fov=camera.aspect<.8?70:54;
-   camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+   camera.updateProjectionMatrix();renderSize();
    stops=sections.map(el=>el.getBoundingClientRect().top+window.scrollY);
    updateProgress();
  }
@@ -60,9 +77,10 @@ export async function start(){
    look.copy(views[i].t).lerp(views[i+1].t,easing);
    camera.position.copy(position);target.copy(look);camera.lookAt(target);
    if(!reduced.matches)monument.tick(dt,now);
-   renderer.render(scene,camera);
+   atmosphere.tick(camera,reduced.matches?0:now*.001);
+   draw();
    total+=elapsed*1000;
-   if(++frames===45){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderer.setSize(innerWidth,innerHeight)}frames=0;total=0;}
+   if(++frames===45){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderSize()}if(total/frames>38&&composer){bloom.dispose();composer.dispose();composer=null}frames=0;total=0;}
  }
  const canvas=renderer.domElement;
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();running=false;cancelAnimationFrame(frame);document.body.classList.remove('ready');document.getElementById('status').textContent='Ambiente 3D non disponibile.'});
@@ -74,7 +92,7 @@ export async function start(){
    const geometries=new Set(),materials=new Set(),textures=new Set();
    scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of [].concat(o.material))materials.add(m)});
    for(const m of materials){for(const key in m)if(m[key]?.isTexture)textures.add(m[key]);m.dispose()}
-   for(const g of geometries)g.dispose();for(const t of textures)t.dispose();environment.dispose();renderer.dispose();
+   for(const g of geometries)g.dispose();for(const t of textures)t.dispose();if(composer){bloom.dispose();composer.dispose()}environment.dispose();renderer.dispose();
  },{once:true});
  frame=requestAnimationFrame(render);
 }
