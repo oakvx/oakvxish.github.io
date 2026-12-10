@@ -14,6 +14,9 @@ def verified(file):
 failures=[]
 for a in assets:
     dest=pathlib.Path(a["local"])
+    if dest.exists() and a.get("remote"):
+        print("Already vendored",a["id"],flush=True)
+        continue
     try:
         meta=json.loads(get("https://api.polyhaven.com/files/"+urllib.parse.quote(a["slug"])))
         spec=meta["gltf"]["1k"]["gltf"]

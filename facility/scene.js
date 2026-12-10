@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js?v=7';
-import {createAtmosphere} from './atmosphere.js?v=7';
+import {buildMonument} from './monument.js?v=8';
+import {createAtmosphere} from './atmosphere.js?v=8';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -12,10 +12,12 @@ export async function start(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const scene=new T.Scene();
  scene.background=new T.Color(0x293734);
- scene.fog=new T.FogExp2(0x303d38,.008);
+ scene.fog=new T.FogExp2(0x303d38,.0055);
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
  renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.05;
  renderer.outputColorSpace=T.SRGBColorSpace;
@@ -23,15 +25,16 @@ export async function start(){
  world.append(renderer.domElement);
  const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
  const environment=pmrem.fromScene(room,.04);
- scene.environment=environment.texture;scene.environmentIntensity=.16;
+ scene.environment=environment.texture;scene.environmentIntensity=.24;
  room.dispose();pmrem.dispose();
- scene.add(new T.HemisphereLight(0xa6c2bf,0x353a30,.35));
+ scene.add(new T.HemisphereLight(0xa6c2bf,0x353a30,.47));
  const camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,420);
  const monument=await buildMonument(scene,new GLTFLoader());
  const atmosphere=createAtmosphere(scene);
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'';
  const software=/swiftshader|llvmpipe|software/i.test(gpu);
+ if(software){renderer.shadowMap.enabled=false;renderer.setPixelRatio(1);}
  let composer=null,bloom=null;
  if(!software && !reduced.matches && !matchMedia('(max-width: 600px)').matches){
    composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));

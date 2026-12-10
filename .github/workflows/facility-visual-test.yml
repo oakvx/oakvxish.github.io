@@ -17,7 +17,7 @@ jobs:
           node-version: '22'
       - name: Syntax checks
         run: |
-          for f in facility/main.js facility/scene.js facility/monument.js facility/atmosphere.js facility/details.js; do node --input-type=module --check < "$f"; done
+          for f in facility/main.js facility/scene.js facility/monument.js facility/atmosphere.js facility/details.js facility/industrial-assets.js; do node --input-type=module --check < "$f"; done
       - name: Install browser test dependencies
         run: |
           mkdir -p "$RUNNER_TEMP/facility-test"
