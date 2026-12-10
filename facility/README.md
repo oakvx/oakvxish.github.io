@@ -11,3 +11,8 @@ Desktop high-quality rendering builds a static triangle BVH for the monument and
 
 ## Perimeter environment
 `assets/perimeter.gltf` adds authored, instanced 3D fence mesh, leafless trees, guard cabin, drainage grates, broken road markings, guardrails and dead vegetation. It reuses locally vendored CC0 concrete and metal PBR textures. The original monument and all three camera views remain unchanged. The perimeter is raster shaded and casts real shadow-map shadows; it is not included in the static triangle ray-tracing BVH to preserve its traversal budget.
+
+## Final passage to the new portfolio
+The fourth scroll stop reveals the original portfolio's animated pond using a jagged split of the previous live render. The industrial renderer stops drawing during the transition and while the pond is visible. Scrolling back reverses the split. The permanent link to the new portfolio remains accessible.
+
+The 29 original files under `facility/portal/assets/` and `facility/portal/gioco/` are byte-identical copies from [oakvx/oakvx.github.io@8867664b4d300e11c08bdcbe0cc2f2ebc71d1030](https://github.com/oakvx/oakvx.github.io/tree/8867664b4d300e11c08bdcbe0cc2f2ebc71d1030). The original `lago.js` and `giorno.js`, all pond textures and glTF dependencies, the original Three.js distribution and font licenses are preserved. The separate iframe uses its own import map; `frame.js` is a small lifecycle and pointer-event adapter, and the original hero layout/text is adapted for this final screen. No external page embed or screenshot replaces the real pond. No changes were made to the new portfolio repository.

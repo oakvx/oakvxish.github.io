@@ -1,11 +1,12 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {createRayTracing} from './raytracing.js?v=20';
-import {buildMonument} from './monument.js?v=20';
-import {loadPhotographicSky} from './photographic.js?v=20';
-import {createWetReflection} from './reflection.js?v=20';
-import {createAtmosphere} from './atmosphere.js?v=20';
+import {createPortal} from './portal.js?v=21';
+import {createRayTracing} from './raytracing.js?v=21';
+import {buildMonument} from './monument.js?v=21';
+import {loadPhotographicSky} from './photographic.js?v=21';
+import {createWetReflection} from './reflection.js?v=21';
+import {createAtmosphere} from './atmosphere.js?v=21';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -74,6 +75,7 @@ export async function start(){
  document.body.dataset.volumetricFire=String(monument.group.userData.volumetricFire);
  document.body.dataset.perimeterInstances=String(monument.group.userData.perimeterInstances||0);
  document.body.classList.add('ready');
+ const portal=createPortal(renderer.domElement);
  const sections=[...document.querySelectorAll('.view')];
  let stops=[],progress=0,desired=0,frame=0,running=true,last=performance.now(),frames=0,total=0;
  function updateProgress(){
@@ -106,7 +108,7 @@ export async function start(){
    camera.position.copy(position);target.copy(look);camera.lookAt(target);
    if(!reduced.matches)monument.tick(dt,now);
    atmosphere.tick(camera,reduced.matches?0:now*.001);if(wetReflection)wetReflection.tick(now*.001);
-   draw();
+   if(!portal.step(dt,draw)){frames=0;total=0;return;}
    total+=elapsed*1000;
    if(++frames===45){if(total/frames>25&&renderer.getPixelRatio()>.8){renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.2));renderSize()}if(total/frames>42&&raytracing&&!forceRT){raytracing.dispose();raytracing=null;document.body.dataset.raytracing='adaptive-off'}if(total/frames>38&&composer&&!forceQuality){bloom.dispose();if(fxaa)fxaa.dispose();composer.dispose();composer=null}if(total/frames>45&&wetReflection&&!forceQuality){wetReflection.dispose();wetReflection=null;atmosphere.useRealReflections(false)}frames=0;total=0;}
  }
@@ -115,7 +117,7 @@ export async function start(){
  canvas.addEventListener('webglcontextrestored',()=>location.reload());
  window.addEventListener('pagehide',event=>{
    if(event.persisted)return;
-   running=false;cancelAnimationFrame(frame);
+   running=false;cancelAnimationFrame(frame);portal.dispose();
    window.removeEventListener('scroll',updateProgress);window.removeEventListener('resize',resize);
    if(raytracing){raytracing.dispose();raytracing=null;}if(wetReflection){wetReflection.dispose();wetReflection=null;}
    monument.fire.dispose();

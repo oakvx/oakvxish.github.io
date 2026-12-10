@@ -22,3 +22,14 @@ body:not(.ready) .view:not(:first-child){display:none}
 
 /* Three restrained narrative chapters; scrolling remains the only scene control. */
 .chapter,#title{position:absolute;left:clamp(20px,5vw,80px);right:20px;bottom:15vh;margin:0;color:#c52d25;font:900 clamp(28px,5.4vw,82px)/.92 Impact,'Arial Narrow',Arial,sans-serif;letter-spacing:-.025em;text-shadow:0 2px 6px #080c09,0 0 32px #080c09aa}.chapter small,#title small{display:block;color:#d4d4c8;font:700 clamp(10px,1vw,13px)/1.4 var(--mono);letter-spacing:.13em;margin-top:12px}.chapter.final{bottom:15vh}.view:nth-child(2) .chapter{font-size:clamp(25px,4vw,60px)}#world:before{content:'';position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23g)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");mix-blend-mode:soft-light}@media(max-width:600px){.chapter,#title{font-size:clamp(27px,7vw,45px)}.view:nth-child(2) .chapter{font-size:clamp(25px,6.1vw,38px)}}
+/* Final passage: the two clipped pieces are frozen from the actual WebGL frame. */
+#new-world{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
+body:not(.ready) #new-world{display:none}
+#portal{position:fixed;inset:0;z-index:2;overflow:hidden;visibility:hidden;pointer-events:none;background:#04121a;contain:strict}
+#portal.visible{visibility:visible}
+#portal-water,#portal-water iframe,.tear-pane{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;pointer-events:none}
+#portal-water{z-index:0}.tear-pane{z-index:1;transform-origin:50% 50%;will-change:transform;filter:drop-shadow(0 0 12px #080c09aa)}
+body.portal-open #relocate{color:#F7A1C2;border-color:#EE6B9B;text-shadow:0 1px 7px #04121a}
+body.portal-transition #status{visibility:hidden}
+.portal-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.tear-pane{will-change:auto}}
