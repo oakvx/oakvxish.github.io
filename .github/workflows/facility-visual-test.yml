@@ -1,0 +1,35 @@
+name: Facility visual smoke test
+on:
+  push:
+    branches: [main]
+    paths: ['index.html','facility/**','.github/workflows/facility-visual-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          for f in facility/main.js facility/scene.js facility/monument.js; do node --input-type=module --check < "$f"; done
+      - name: Install browser test dependencies
+        run: |
+          mkdir -p "$RUNNER_TEMP/facility-test"
+          npm install --prefix "$RUNNER_TEMP/facility-test" playwright@1.51.1 pngjs@7.0.0
+          "$RUNNER_TEMP/facility-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Render and verify visible fire
+        run: |
+          python3 -m http.server 8765 > /tmp/facility-http.log 2>&1 &
+          TEST_DIR="$RUNNER_TEMP/facility-test" node facility/test-render.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: facility-render
+          path: /tmp/facility-*.png
+          if-no-files-found: ignore
