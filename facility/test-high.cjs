@@ -5,9 +5,10 @@ const assert=require('node:assert/strict');
  const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
  const page=await browser.newPage({viewport:{width:680,height:640},deviceScaleFactor:1});
- const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('PAGE ERROR:',e.stack||String(e))});page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error('BROWSER ERROR:',m.text())}});
  await page.goto('http://127.0.0.1:8765/?quality=high',{waitUntil:'domcontentloaded'});
- await page.waitForSelector('body.ready',{timeout:120000});
+ await page.waitForFunction(()=>document.body.classList.contains('ready')||document.body.dataset.initError,{},{timeout:120000});
+  assert.equal(await page.locator('body').getAttribute('data-init-error'),null,'Scene initialization failed: '+errors.join('\n'));
  await page.waitForTimeout(1000);
  const bytes=await page.screenshot({path:'/tmp/facility-high.png',timeout:120000});
  const png=PNG.sync.read(bytes);let fire=0;

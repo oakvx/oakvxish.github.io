@@ -1,15 +1,16 @@
 import * as T from 'three';
-import {loadPhotographicGround} from './photographic.js?v=13';
-import {loadIndustrialAssets} from './industrial-assets.js?v=13';
-import {addExteriorDetails} from './details.js?v=13';
+import {loadPhotographicGround} from './photographic.js?v=14';
+import {loadIndustrialAssets} from './industrial-assets.js?v=14';
+import {addExteriorDetails} from './details.js?v=14';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export async function buildMonument(scene,loader){
  const group=new T.Group();group.position.z=-250;group.scale.x=1.2;scene.add(group);
- const model=await loader.loadAsync('./facility/assets/monument.gltf?v=13');group.add(model.scene);
- const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=13');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
+ const model=await loader.loadAsync('./facility/assets/monument.gltf?v=14');group.add(model.scene);
+ const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=14');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
  addExteriorDetails(group);
  const industrial=loadIndustrialAssets(group,loader,model.scene);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');let s=717;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
+ const R=(min,max)=>min+(max-min)*r();
  const img=ctx.createImageData(1024,1024);for(let i=0;i<img.data.length;i+=4){const x=(i/4)%1024,y=Math.floor(i/4096),v=145+37*Math.sin(x*.018)*Math.cos(y*.014)+19*Math.sin(x*.092+y*.04)+r()*48;img.data[i]=v;img.data[i+1]=v*.98;img.data[i+2]=v*.91;img.data[i+3]=255}ctx.putImageData(img,0,0);
  for(let i=0;i<210;i++){const x=r()*1024,y=r()*1024,w=2+r()*22,h=40+r()*330;const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'rgba(20,29,25,.45)');g.addColorStop(1,'rgba(20,29,25,0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}
  // Spalled areas, diagonal cracks and vertical mineral deposits.
