@@ -19,6 +19,7 @@ function message(e){
  if(e.source!==parent||e.origin!==origin||e.data?.channel!=='oakvx-portal')return;
  const d=e.data;
  if(d.type==='active'){active=!!d.value;sync();}
+ if(d.type==='reveal'){document.body.classList.toggle('hero-revealed',!!d.value);return;}
  if(!ctl||!active||!first)return;
  if(d.type==='scroll'){ctl.scorri(Math.min(1000,Math.abs(Number(d.px)||0)));return;}
  if(d.type==='pointer'&&['pointermove','pointerdown','pointerleave'].includes(d.event)){

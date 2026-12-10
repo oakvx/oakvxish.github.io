@@ -1,6 +1,7 @@
 // The former website tears into two actual captured render halves. The lake is the original
 // portfolio engine in a separate document, with its own vendored Three.js version.
-import {createFinishEffects,finishPose} from './finish-effects.js?v=22';
+import {createFinishEffects,finishPose} from './finish-effects.js?v=23';
+import {createFractureMesh} from './fracture-mesh.js?v=23';
 const CHANNEL='oakvx-portal',clamp=x=>Math.max(0,Math.min(1,x));
 export function createPortal(sourceCanvas){
  const root=document.getElementById('portal'),end=document.getElementById('new-world');
@@ -15,7 +16,10 @@ export function createPortal(sourceCanvas){
  let iframe=null,ready=false,failed=false,amount=0,captured=false,active=false,disposed=false,lastScroll=window.scrollY;
  let lastTick=0,opening=true;
  const effects=createFinishEffects(document.getElementById('tear-effects'),panes[0],seam);
+ const fracture=createFractureMesh(document.getElementById('tear-mesh'),panes[0],seam);
+ body.dataset.fracturePlates=String(fracture.count);
  const origin=location.origin;
+ let revealed=false;
  function post(type,extra={}){iframe?.contentWindow?.postMessage({channel:CHANNEL,type,...extra},origin);}
  function enable(value){if(value===active)return;active=value;post('active',{value});}
  function prepare(){
@@ -48,7 +52,7 @@ export function createPortal(sourceCanvas){
   }catch(error){failed=true;body.dataset.portalState='fallback';console.warn('Portal capture unavailable',error);return false;}
  }
  function reset(){
-  captured=false;amount=0;lastTick=0;opening=true;effects.clear();enable(false);root.classList.remove('visible');
+  captured=false;amount=0;lastTick=0;opening=true;effects.clear();fracture.clear();revealed=false;post('reveal',{value:false});enable(false);root.classList.remove('visible');
   body.classList.remove('portal-open','portal-transition');body.dataset.portalProgress='0';body.dataset.portalPhase='closed';
   if(ready)body.dataset.portalState='closed';
   for(const p of panes){p.style.transform='';p.style.visibility='';p.style.filter='';p.width=p.height=1;}
@@ -65,9 +69,9 @@ export function createPortal(sourceCanvas){
   const now=performance.now(),elapsed=lastTick?Math.min(.10,(now-lastTick)/1000):Math.max(.001,dt);lastTick=now;
   const delta=goal-amount;
   if(Math.abs(delta)>.008)opening=delta>0;
-  // A full swipe plays a ~1.15s directed sequence: anticipation, cut, hit-stop,
+  // A full swipe plays a ~1.65s directed sequence: anticipation, cut, hit-stop,
   // then rapid release. Partial scroll positions remain reversible.
-  amount=reduced.matches?goal:amount+Math.sign(delta)*Math.min(Math.abs(delta),elapsed/(opening?1.15:.72));
+  amount=reduced.matches?goal:amount+Math.sign(delta)*Math.min(Math.abs(delta),elapsed/(opening?1.65:.85));
   if(Math.abs(amount-goal)<.003)amount=goal;
   if(amount<=.001&&target<=.001){reset();draw();return true;}
   const pose=finishPose(amount),t=reduced.matches?amount:pose.split;
@@ -78,12 +82,18 @@ export function createPortal(sourceCanvas){
    const sign=i===0?-1:1,p=panes[i];
    p.style.transform=`translate3d(${sign*t*73+shake}vw,${sign*t*19+t*t*4}vh,0) rotate(${sign*t*11}deg) scale(${zoom})`;
    p.style.filter=reduced.matches?'none':`brightness(${1-.32*pose.charge+.27*impact}) saturate(${1-.52*pose.charge}) drop-shadow(0 0 ${12+impact*20}px rgba(8,12,9,.65))`;
-   p.style.visibility=amount>=.995?'hidden':'visible';
+   p.style.visibility=amount>=.995||(!reduced.matches&&amount>.35)?'hidden':'visible';
   }
-  if(reduced.matches)effects.clear();else effects.render(amount,pose,opening);
+  if(reduced.matches){effects.clear();fracture.clear();}
+  else if(amount<.995){if(amount>.35)fracture.render(amount);else fracture.clear();effects.render(amount,pose,opening);}
+  else if(!body.classList.contains('portal-open')){effects.clear();fracture.clear();}
+  const showHero=amount>=.74;
+  if(showHero!==revealed){revealed=showHero;post('reveal',{value:showHero});if(showHero){post('pointer',{event:'pointerdown',x:innerWidth*.5,y:innerHeight*.54,button:0,pointerType:'mouse'});}}
+
   body.dataset.portalProgress=amount.toFixed(3);
   body.dataset.portalPhase=amount>=.995?'revealed':amount<.12?'anticipation':amount<.25?'slash':amount<.30?'impact':'release';
   body.classList.toggle('portal-open',amount>=.995);
+  document.getElementById('relocate').setAttribute('aria-label',amount>=.995?'Entra nel nuovo sito oakvx.github.io':'Visita il nuovo sito oakvx.github.io');
   body.dataset.portalState=amount>=.995?'open':'tearing';
   if(Math.abs(y-lastScroll)>1){post('scroll',{px:y-lastScroll});lastScroll=y;}
   return false;
