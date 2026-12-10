@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {buildMonument} from './monument.js';
+import {buildMonument} from './monument.js?v=4';
 
 export async function start(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,15 +12,15 @@ export async function start(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  renderer.setSize(innerWidth,innerHeight);
  renderer.toneMapping=T.ACESFilmicToneMapping;
- renderer.toneMappingExposure=.95;
+ renderer.toneMappingExposure=1.05;
  renderer.outputColorSpace=T.SRGBColorSpace;
  const world=document.getElementById('world');
  world.append(renderer.domElement);
  const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
  const environment=pmrem.fromScene(room,.04);
- scene.environment=environment.texture;scene.environmentIntensity=.22;
+ scene.environment=environment.texture;scene.environmentIntensity=.16;
  room.dispose();pmrem.dispose();
- scene.add(new T.HemisphereLight(0xa6c2bf,0x353a30,.65));
+ scene.add(new T.HemisphereLight(0xa6c2bf,0x353a30,.35));
  const camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,420);
  const monument=await buildMonument(scene,new GLTFLoader());
  const views=monument.views.slice(0,3);
