@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {createRayTracing} from './raytracing.js?v=19';
-import {buildMonument} from './monument.js?v=19';
-import {loadPhotographicSky} from './photographic.js?v=19';
-import {createWetReflection} from './reflection.js?v=19';
-import {createAtmosphere} from './atmosphere.js?v=19';
+import {createRayTracing} from './raytracing.js?v=20';
+import {buildMonument} from './monument.js?v=20';
+import {loadPhotographicSky} from './photographic.js?v=20';
+import {createWetReflection} from './reflection.js?v=20';
+import {createAtmosphere} from './atmosphere.js?v=20';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -72,6 +72,7 @@ export async function start(){
  document.body.dataset.roofInstances=String(monument.group.userData.roofInstances||0);
  document.body.dataset.facadeFlames=String(monument.group.userData.facadeFlames);
  document.body.dataset.volumetricFire=String(monument.group.userData.volumetricFire);
+ document.body.dataset.perimeterInstances=String(monument.group.userData.perimeterInstances||0);
  document.body.classList.add('ready');
  const sections=[...document.querySelectorAll('.view')];
  let stops=[],progress=0,desired=0,frame=0,running=true,last=performance.now(),frames=0,total=0;
