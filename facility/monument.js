@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {loadPhotographicGround} from './photographic.js?v=15';
-import {loadIndustrialAssets} from './industrial-assets.js?v=15';
-import {addExteriorDetails} from './details.js?v=15';
+import {loadPhotographicGround} from './photographic.js?v=16';
+import {loadIndustrialAssets} from './industrial-assets.js?v=16';
+import {addExteriorDetails} from './details.js?v=16';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export async function buildMonument(scene,loader){
  const group=new T.Group();group.position.z=-250;group.scale.x=1.2;scene.add(group);
- const model=await loader.loadAsync('./facility/assets/monument.gltf?v=15');group.add(model.scene);
- const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=15');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
+ const model=await loader.loadAsync('./facility/assets/monument.gltf?v=16');group.add(model.scene);
+ const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=16');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
  addExteriorDetails(group);
  const industrial=loadIndustrialAssets(group,loader,model.scene);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');let s=717;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
@@ -101,5 +101,5 @@ export async function buildMonument(scene,loader){
  const groundMist=[];
  for(let i=0;i<17;i++){const material=new T.SpriteMaterial({map:smokeTex,color:0x788681,transparent:true,opacity:.09,depthWrite:false,toneMapped:false});const sprite=new T.Sprite(material);const x=R(-58,58),z=R(18,70),y=R(.9,2.7);sprite.position.set(x,y,z);sprite.scale.set(R(12,27),R(2,5.4),1);group.add(sprite);groundMist.push({sprite,x,z,y,phase:R(0,6.28)});}
  const count=1400,arr=new Float32Array(count*3);for(let i=0;i<count;i++){arr[i*3]=(r()-.5)*140;arr[i*3+1]=r()*110;arr[i*3+2]=-30+r()*130}const snowGeo=new T.BufferGeometry();snowGeo.setAttribute('position',new T.BufferAttribute(arr,3));const snow=new T.Points(snowGeo,new T.PointsMaterial({color:0xbaccc8,size:.095,transparent:true,opacity:.48,depthWrite:false}));group.add(snow);
- return {group,assetsReady:Promise.allSettled([industrial,ground]),views:[{p:V(37,3.1,-132),t:V(-2,50,-250),name:'01 / THE MONUMENT'},{p:V(-17,2.0,-203),t:V(0,34,-250),name:'02 / THE DEAD ENTRANCE'},{p:V(50,44,-190),t:V(0,93,-250),name:'03 / BURNING CROWN'}],tick(dt,now){fogMat.uniforms.time.value=now*.001;tickFire(now);for(const mist of groundMist){mist.sprite.position.x=mist.x+Math.sin(now*.00014+mist.phase)*4;mist.sprite.material.opacity=.065+.025*Math.sin(now*.0003+mist.phase)}for(let i=0;i<count;i++){arr[i*3]+=.42*dt;arr[i*3+1]-=(.6+(i%7)*.09)*dt;if(arr[i*3]>70)arr[i*3]=-70;if(arr[i*3+1]<0)arr[i*3+1]=110}snowGeo.attributes.position.needsUpdate=true}};
+ return {group,rayRoots:[model.scene,roof.scene],assetsReady:Promise.allSettled([industrial,ground]),views:[{p:V(37,3.1,-132),t:V(-2,50,-250),name:'01 / THE MONUMENT'},{p:V(-17,2.0,-203),t:V(0,34,-250),name:'02 / THE DEAD ENTRANCE'},{p:V(50,44,-190),t:V(0,93,-250),name:'03 / BURNING CROWN'}],tick(dt,now){fogMat.uniforms.time.value=now*.001;tickFire(now);for(const mist of groundMist){mist.sprite.position.x=mist.x+Math.sin(now*.00014+mist.phase)*4;mist.sprite.material.opacity=.065+.025*Math.sin(now*.0003+mist.phase)}for(let i=0;i<count;i++){arr[i*3]+=.42*dt;arr[i*3+1]-=(.6+(i%7)*.09)*dt;if(arr[i*3]>70)arr[i*3]=-70;if(arr[i*3+1]<0)arr[i*3+1]=110}snowGeo.attributes.position.needsUpdate=true}};
 }
