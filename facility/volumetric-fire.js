@@ -1,7 +1,7 @@
 import * as T from 'three';
 // Three-dimensional turbulent density and emission, sampled along view rays.
 // No flame billboard or rectangular luminous panel is used.
-export function createVolumetricFire(group,random){
+export function createVolumetricFire(group,random,origin={x:0,y:88,z:0}){
  const n=48,data=new Uint8Array(n*n*n);
  for(let i=0;i<data.length;i++)data[i]=Math.round(random()*255);
  const noise=new T.Data3DTexture(data,n,n,n);
@@ -67,11 +67,11 @@ export function createVolumetricFire(group,random){
  }`;
  const volumes=[];
  for(let i=0;i<14;i++){
-   const h=7+random()*11,w=5.1+random()*3.8,z=-10+(i%2)*9+(random()-.5)*2;
+   const h=7+random()*11,w=5.1+random()*3.8,z=origin.z-8+(i%2)*16+(random()-.5)*3;
    const uniforms={densityNoise:{value:noise},worldToVolume:{value:new T.Matrix4()},time,phase:{value:random()*25},steps:{value:28}};
    const mat=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms,vertexShader:vertex,fragmentShader:fragment,transparent:true,side:T.FrontSide,depthWrite:false,blending:T.NormalBlending,toneMapped:true});
    const mesh=new T.Mesh(geometry,mat);
-   mesh.position.set(-17+(i%7)*5.5+(random()-.5)*1.6,88+h*.46,z);
+   mesh.position.set(origin.x-17+(i%7)*5.5+(random()-.5)*1.6,origin.y+h*.46,z);
    mesh.scale.set(w,h,5.4+random()*3.2);
    mesh.renderOrder=5;
    mesh.onBeforeRender=function(){uniforms.worldToVolume.value.copy(mesh.matrixWorld).invert();};

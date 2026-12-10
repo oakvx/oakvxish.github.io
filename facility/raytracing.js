@@ -97,7 +97,7 @@ const fragment=`
   if(facilityRTAny(rtOrigin,normalize(rtN+rtT*.72+rtB*.35),3.7))rtOcc+=.5;
   if(facilityRTAny(rtOrigin,normalize(rtN-rtT*.62-rtB*.48),3.7))rtOcc+=.5;
   outgoingLight*=1.-rtOcc*.34*facilityRTStrength;
-  vec3 rtToFire=vec3(0.,95.,-250.)-rtP;
+  vec3 rtToFire=vec3(4.,87.,-270.)-rtP;
   float rtDist=length(rtToFire);vec3 rtDir=rtToFire/max(rtDist,.001);
   float rtCos=max(0.,dot(rtN,rtDir));
   if(rtDist<60.&&rtCos>.05&&!facilityRTAny(rtOrigin,rtDir,max(.01,rtDist-3.))){

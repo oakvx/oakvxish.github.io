@@ -1,7 +1,7 @@
 import * as T from 'three';
 export async function loadIndustrialAssets(group,loader,monument){
  const manifests=await fetch('./facility/assets/manifest.json?v=11').then(r=>r.ok?r.json():[]).catch(()=>[]);
- const specs=manifests.filter(a=>a.scene==='exterior'&&a.id!=='apartmentfacade');
+ const specs=manifests.filter(a=>a.scene==='exterior'&&['factoryfacade','roadbarrier'].includes(a.id));
  const jobs=specs.map(async spec=>{
    try{
     // Do not fetch a guessed URL: the vendoring workflow updates the manifest.
@@ -36,9 +36,9 @@ export async function loadIndustrialAssets(group,loader,monument){
         for(let i=0;i<o.count;i++){
           o.getMatrixAt(i,instance);instance.decompose(dummy.position,dummy.quaternion,dummy.scale);
           const {x,y,z}=dummy.position;const s=dummy.scale;
-          if(y<16||y>86||s.y<.85)continue;
-          const front=z>4&&z<5.4&&Math.abs(x)<18.5;
-          const side=Math.abs(Math.abs(x)-18.09)<.2&&z>=-19&&z<4;
+          if(y<9||y>81||s.y<.85)continue;
+          const front=s.x>s.z*4;
+          const side=s.z>s.x*4;
           if(!front&&!side)continue;
           const mod=modules[(i*13+Math.floor(y)*7)%modules.length];
           const w=front?s.x:s.z;
@@ -68,25 +68,6 @@ export async function loadIndustrialAssets(group,loader,monument){
         }
       }
       group.userData.realWindows=count;
-      // Place complete detailed lower facade modules on the service buildings.
-      const panel=original.getObjectByName('wall_window_centered_large_01');
-      const window=original.getObjectByName('window_centered_large_01');
-      const door=original.getObjectByName('dado_garage_door_01');
-      function putPart(node,x,y,z,w,h){
-        if(!node)return;const b=new T.Box3().setFromObject(node),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
-        if(s.x<.01||s.y<.01)return;
-        const clone=node.clone(true);clone.matrixAutoUpdate=false;clone.matrix.copy(node.matrixWorld);
-        const inner=new T.Group();inner.position.copy(c).multiplyScalar(-1);inner.add(clone);
-        const pivot=new T.Group();pivot.position.set(x,y,z);pivot.scale.set(w/s.x,h/s.y,.8);pivot.add(inner);group.add(pivot);
-        pivot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-      }
-      for(const side of [-1,1]){
-        for(let row=0;row<3;row++)for(let col=0;col<3;col++){
-          const x=side*44+(col-1)*4.4,y=6+row*4;if(side>0&&y>=19)continue;
-          putPart(panel,x,y,-.55,4.35,3.8);putPart(window,x,y,-.48,2.95,2.05);
-        }
-        putPart(door,side*33,6.8,14.95,4.2,5);
-      }
     }
     if(spec.id==='fireescape'){
       // Architectural kit arranged as a single model: use a single mesh module rather than stacking the entire asset atlas.
