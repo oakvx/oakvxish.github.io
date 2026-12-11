@@ -121,5 +121,5 @@ export function createRayTracing(roots){
   };
   m.customProgramCacheKey=function(){return cache.call(this)+'|facility-triangle-rt-v1';};m.needsUpdate=true;
  });
- return {count:bvh.count,nodeCount:bvh.nodeCount,disable(){strength.value=0;},dispose(){for(const [m,v] of materials){m.onBeforeCompile=v.previous;m.customProgramCacheKey=v.cache;m.needsUpdate=true;}bvh.nodes.dispose();bvh.triangles.dispose();}};
+ return {count:bvh.count,nodeCount:bvh.nodeCount,disable(){strength.value=0;},setEnabled(value){strength.value=value?1:0;},dispose(){for(const [m,v] of materials){m.onBeforeCompile=v.previous;m.customProgramCacheKey=v.cache;m.needsUpdate=true;}bvh.nodes.dispose();bvh.triangles.dispose();}};
 }

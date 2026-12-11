@@ -77,5 +77,5 @@ export function createVolumetricFire(group,random,{lite=false}={}){
    mesh.onBeforeRender=function(){uniforms.worldToVolume.value.copy(mesh.matrixWorld).invert();};
    group.add(mesh);volumes.push(mesh);
  }
- return {count:volumes.length,tick(t){time.value=t;},setQuality(mode){for(const v of volumes)v.material.uniforms.steps.value=mode==='minimum'?6:lite?10:mode==='low'?20:34;},dispose(){noise.dispose();geometry.dispose();for(const v of volumes){group.remove(v);v.material.dispose();}}};
+ return {count:volumes.length,tick(t){time.value=t;},setQuality(mode){for(const v of volumes)v.material.uniforms.steps.value=mode==='minimum'?6:lite?10:mode==='low'?20:34;},setSteps(n){for(const v of volumes)v.material.uniforms.steps.value=Math.max(4,Math.min(lite?12:42,n));},dispose(){noise.dispose();geometry.dispose();for(const v of volumes){group.remove(v);v.material.dispose();}}};
 }

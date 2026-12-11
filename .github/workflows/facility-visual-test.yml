@@ -18,6 +18,8 @@ jobs:
       - name: Syntax checks
         run: |
           for f in facility/main.js facility/scene.js facility/monument.js facility/atmosphere.js facility/details.js facility/industrial-assets.js facility/photographic.js facility/reflection.js facility/raytracing.js facility/volumetric-fire.js facility/rubble.js facility/portal.js facility/finish-effects.js facility/fracture-mesh.js facility/portal/frame.js facility/render-budget.js; do node --input-type=module --check < "$f"; done
+      - name: Test adaptive quality controller
+        run: node facility/test-auto-budget.cjs
       - name: Install browser test dependencies
         run: |
           mkdir -p "$RUNNER_TEMP/facility-test"

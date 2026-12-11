@@ -1,7 +1,7 @@
 // The former website tears into two actual captured render halves. The lake is the original
 // portfolio engine in a separate document, with its own vendored Three.js version.
-import {createFinishEffects,finishPose} from './finish-effects.js?v=24';
-import {createFractureMesh} from './fracture-mesh.js?v=24';
+import {createFinishEffects,finishPose} from './finish-effects.js?v=26';
+import {createFractureMesh} from './fracture-mesh.js?v=26';
 const CHANNEL='oakvx-portal',clamp=x=>Math.max(0,Math.min(1,x));
 export function createPortal(sourceCanvas,{lite=false}={}){
  const root=document.getElementById('portal'),end=document.getElementById('new-world');
@@ -31,7 +31,7 @@ export function createPortal(sourceCanvas,{lite=false}={}){
   const params=new URLSearchParams(location.search);
   if(params.has('ora'))url.searchParams.set('ora',params.get('ora'));
   if(lite||params.get('quality')==='low'||matchMedia('(max-width: 820px), (pointer: coarse)').matches)url.searchParams.set('quality','low');
-  url.searchParams.set('v','24');iframe.src=url.href;
+  url.searchParams.set('v','26');iframe.src=url.href;
   water.append(iframe);body.dataset.portalState='loading';
  }
  function receive(e){

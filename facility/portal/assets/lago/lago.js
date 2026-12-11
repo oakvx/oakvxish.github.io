@@ -1557,15 +1557,16 @@ export function mount(canvas, opts = {}) {
         if (via || pausa || fermo) return;
         if (minimo && prima && tms - scorso < minimo - 2) { raf = requestAnimationFrame(giro); return; }
         scorso = tms;
-        const dt = Math.min(0.05, prima ? (tms - prima) / 1000 : 0.016);
+        const gap = prima ? tms - prima : 16;
+        const dt = Math.min(0.05, gap / 1000);
         prima = tms;
         // se il computer fatica, si disegna a risoluzione più bassa (una volta sola)
-        if (!alleggerito) {
+        if (!opts.onFrame && !alleggerito) {
             campioni.push(dt);
             if (campioni.length >= 120) {
                 const media = campioni.reduce((a, b) => a + b, 0) / campioni.length;
                 campioni.length = 0;
-                if (media > 0.026) { alleggerito = true; renderer.setPixelRatio(1); resize(W, Hh); }
+                if (media > 0.026) { alleggerito = true; renderer.setPixelRatio(Math.min(renderer.getPixelRatio(),1)); resize(W, Hh); }
             }
         }
         ora += dt;
@@ -1575,7 +1576,9 @@ export function mount(canvas, opts = {}) {
         let n = 0;
         while (accumulo > 1 / 60 && n < 3) { passoSim(); accumulo -= 1 / 60; n++; }
         if (accumulo > 1 / 20) accumulo = 0;
+        const beforeDraw = performance.now();
         disegna();
+        opts.onFrame?.({gap,cpuMs:performance.now()-beforeDraw,now:tms});
         raf = requestAnimationFrame(giro);
     }
     function disegnaSeFermo() {
@@ -1604,6 +1607,7 @@ export function mount(canvas, opts = {}) {
         resize,
         pause(si) { pausa = !!si; if (!pausa) riparti(); },
         fps(n) { minimo = n ? 1000 / n : 0; },
+        pixelRatio(n) { const d=Math.min(devicePixelRatio||1,opts.maxDpr||1.75,n);if(Math.abs(renderer.getPixelRatio()-d)>.015){renderer.setPixelRatio(d);resize(W,Hh);} },
         riflessi(si) { usaRiflessi = !!si; acquaMat.uniforms.haRiflessi.value = si && rtRiflessi ? 1 : 0; },
         still(si) { fermo = !!si; if (fermo) { cancelAnimationFrame(raf); raf = 0; disegnaSeFermo(); } else riparti(); },
         /** minuti dalla mezzanotte: sposta la luce a quell'ora */

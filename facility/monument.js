@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {createVolumetricFire} from './volumetric-fire.js?v=25';
-import {addPhotographicRubble} from './rubble.js?v=25';
-import {loadPhotographicGround} from './photographic.js?v=25';
-import {loadIndustrialAssets} from './industrial-assets.js?v=25';
-import {addExteriorDetails} from './details.js?v=25';
+import {createVolumetricFire} from './volumetric-fire.js?v=26';
+import {addPhotographicRubble} from './rubble.js?v=26';
+import {loadPhotographicGround} from './photographic.js?v=26';
+import {loadIndustrialAssets} from './industrial-assets.js?v=26';
+import {addExteriorDetails} from './details.js?v=26';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export async function buildMonument(scene,loader,{lite=false}={}){
  const group=new T.Group();group.position.z=-250;group.scale.x=1.2;scene.add(group);
- const model=await loader.loadAsync('./facility/assets/monument.gltf?v=25');group.add(model.scene);
- const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=25');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
+ const model=await loader.loadAsync('./facility/assets/monument.gltf?v=26');group.add(model.scene);
+ const roof=await loader.loadAsync('./facility/assets/roof-plant.gltf?v=26');roof.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(roof.scene);group.userData.roofInstances=roof.parser.json.extras.instances;
  addExteriorDetails(group,{lite});
- const perimeter=loader.loadAsync('./facility/assets/perimeter.gltf?v=25').then(asset=>{asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});group.add(asset.scene);group.userData.perimeterInstances=asset.parser.json.extras.instances;}).catch(error=>{console.warn('Perimeter assets unavailable',error);group.userData.perimeterInstances=0;});
+ const perimeter=loader.loadAsync('./facility/assets/perimeter.gltf?v=26').then(asset=>{asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});group.add(asset.scene);group.userData.perimeterInstances=asset.parser.json.extras.instances;}).catch(error=>{console.warn('Perimeter assets unavailable',error);group.userData.perimeterInstances=0;});
  const industrial=loadIndustrialAssets(group,loader,model.scene,{lite});
  let s=717;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
  const R=(min,max)=>min+(max-min)*r();
