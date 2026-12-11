@@ -7,7 +7,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  run(40,100,30,70);assert.equal(c.level,1);
  run(40,100,30,70);assert.equal(c.level,0);
  run(240,50,2,4);assert.equal(c.level,0,'Recovery cooldown must prevent oscillation');
- run(900,50,2,4);assert(c.level>0,'Must recover after sustained headroom');
+ for(let i=0;i<2000;i++){const gap=1000/c.settings.fps;now+=gap;c.sample({gap,cpuMs:2,gpuMs:4,now});}
+ assert.equal(c.level,FACILITY_MOBILE.length-1,'Must recover after sustained headroom');
+ run(40,100,30,70);assert.equal(c.level,3,'Failed promotion must roll back');
+ for(let i=0;i<200;i++){const gap=1000/c.settings.fps;now+=gap;c.sample({gap,cpuMs:2,gpuMs:4,now});}
+ assert.equal(c.level,3,'Failed promotion must respect cooldown');
  const desktop=createAutoBudget({levels:FACILITY_DESKTOP,initial:4,max:5});
  for(let i=0;i<60;i++)desktop.sample({gap:16.67,cpuMs:2,gpuMs:19,now:i*16.67});
  assert(desktop.level<4,'GPU overload must lower quality even before RAF stalls');
